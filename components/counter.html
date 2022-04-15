@@ -1,0 +1,28 @@
+<template>
+  <button class="counter">
+    Counter
+  </button>
+</template>
+
+<script>
+BETINY.register({
+
+  init: dom => {
+
+    let count = dom.params.count || 0;
+
+    dom.onclick = () => {
+
+      count++;
+
+      BETINY.fire('counterUpdate', {
+        counter: count,
+        name: dom.params.name || ''
+      });
+
+    };
+
+  }
+
+});
+</script>

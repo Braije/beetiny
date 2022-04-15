@@ -1,0 +1,58 @@
+<template>
+  <div class="tabs">
+    <div role="tablist" class="tabs-button"></div>
+    {slot}
+  </div>
+</template>
+
+<style>
+  .tabs-button {
+    display: flex;
+    gap: 5px;
+  }
+  .tabs-button button {
+    border: 1px solid #fff;
+    padding: 10px 15px;
+    background-color: transparent;
+    color: #444;
+    border-bottom: 0;
+    font-size: 16px;
+    font-family: "Century Gothic", helvetica, verdana, arial, sans-serif;
+    position: relative;
+    top: 1px;
+  }
+  .tabs-button button[aria-selected='true'] {
+    border-color: #ccc;
+    background-color: #fff;
+  }
+</style>
+
+<script>
+BETINY.register({
+
+  init: main => {
+
+    let buttons = main.querySelector('.tabs-button');
+
+    // Build tab button.
+    main.querySelectorAll('tab').forEach(dom => {
+
+      dom.id = BETINY.id();
+
+      buttons.innerHTML += `
+      <button
+        role="tab"
+        id="button${dom.id}"
+        aria-controls="${dom.id}"
+        aria-selected="${((dom.attributes.selected||{}).value||false)}"
+      >
+        ${dom.attributes.name.value}
+      </button>
+    `;
+
+    });
+
+  }
+
+});
+</script>

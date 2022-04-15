@@ -1,0 +1,20 @@
+<template>
+  <span></span>
+</template>
+
+<style>
+  b {
+    color: #a00;
+  }
+</style>
+
+<script>
+BETINY.register({
+  init: dom => {
+    BETINY.on('counterUpdate', evt => {
+      console.log("counterUpdate work :-)", evt.detail);
+      dom.innerHTML = evt.detail.counter;
+    })
+  }
+});
+</script>

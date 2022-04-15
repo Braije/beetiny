@@ -1,0 +1,33 @@
+<template>
+<div>
+    <button data-if="!login" name="login" type="button" class="login">
+        <icon name="login"></icon>
+        <span>Login</span>
+    </button>
+
+    <button data-if="login" name="logout" type="button" class="login">
+        <icon name="logout"></icon>
+        <span>Logout</span>
+    </button>
+</div>
+</template>
+
+<script>
+BETINY.register({
+
+    init: (dom, params) => {
+
+        console.log(dom, params);
+        /*BETINY.template(dom, {
+            ui: {
+              topbar: {
+                help: "toto",
+                demo: "tutu",
+                login: false
+              }
+            }
+          });*/
+    }
+
+});
+</script>

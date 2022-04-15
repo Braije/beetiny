@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Betiny - TEST PAGE 2</title>
+  <link href="/css/base.css" rel="stylesheet">
+  <script src="/js/betiny.js"></script>
+  <script src="/js/aria.js"></script>
+</head>
+<body>
+
+  <div style="background-color: #369; color: #fff; padding: 10px">
+    Betiny - Components
+  </div>
+
+  <div style="border: 5px dashed #ddd; padding: 20px; margin: 10px;">
+
+    <tabs class="mytab">
+
+      <tab name="About" selected="true">
+<p>Goal is to describe components that can be re-use without dependencies.</p>
+<p>Script to include</p>
+<pre>
+&lt;script src="betiny.js">&lt;/script>
+</pre>
+
+<p>Free to use any tags. They should be closed.</p>
+<pre>
+&lt;any-tag>&lt;/any-tag> || &lt;anytag>&lt;/anytag>
+</pre>
+
+<p>Any attributes but no ID :-)</p>
+<pre>
+&lt;tag class="cssClass" exotic="value">&lt;/tag>
+</pre>
+
+<p>Any content with or without any other exotic tags</p>
+<pre>
+&lt;tag class="cssClass">
+  ...XHTML
+  &lt;other> ...XHTML &lt;/other>
+  ...XHTML
+&lt;/tag>
+</pre>
+
+<p>Define your template</p>
+<pre>
+&lt;tag class="cssClass" exotic="value">&lt;/tag>
+  ┬
+  └─> ./path/to/your/tag.html
+          ┬
+          ├─> &lt;template>...&lt;/template> (mandatory)
+          ├─> &lt;style>...&lt;/style> (optional)
+          └─> &lt;script>...&lt;/script> (optional)
+</pre>
+<p>Template</p>
+<pre>
+&lt;tag class="cssClass" exotic="value">&lt;/tag>
+  ┬
+  └─> ./path/to/your/tag.html
+
+      &lt;template>
+        &lt;!-- Root wrapper is mandatory -->
+        &lt;div class="{class}">
+          {exotic}
+          &lt;!-- Use {slot} to display the content of "&lt;tag>" -->
+          {slot}
+        &lt;/div>
+      &lt;/template>
+
+      &lt;style>
+        .cssClass { ... }
+      &lt;/style>
+
+      &lt;script>
+        BETINY.register({ ... });
+      &lt;/script>
+</pre>
+<p>Style and script will be converted into blob url and inject into the main page.</p>
+<pre>
+&lt;style>
+  .cssClass { ... }
+&lt;/style>
+  │
+  └─> &lt;link href="blob:../89128ea3-6c99-436f-b51c-386a70bbc7ba" rel="stylesheet">
+
+&lt;script>
+  BETINY.register({ ... });
+&lt;/script>
+  │
+  └─> &lt;script src="blob:../50a774fe-e8eb-4430-a5a2-030b9fa7b484" type="text/javascript">&lt;/script>
+</pre>
+<p>Script</p>
+<pre>
+&lt;script>
+  BETINY.register({
+
+    init: dom => {
+      // dom = tag transform into dom object based on template
+      // dom.params = tag attributes + extra "slot"
+      // dom.original = tag source as dom object
+    },
+
+    ready: evt => {
+      // This method is trigger once all components are fully finish.
+      // evt.detail = object with all components references
+    }
+
+  });
+&lt;/script>
+</pre>
+
+      </tab >
+
+      <tab name="Config">
+        <p>Edit 'betiny.js' and adapt configuration.</p>
+        <pre>
+((config = {
+
+  url: './common/components/{name}.html',
+  namespace: "BETINY",
+  data: "GLOBAL"
+
+}) => { ... })();
+</pre>
+      </tab>
+
+      <tab name="Events">
+<p>Based on</p>
+<pre>
+&lt;counter count="10" name="mycounter_1">&lt;/counter>
+&lt;counter_value>&lt;/counter_value>
+</pre>
+<p>Communication between 2 components</p>
+<div style="padding: 20px; margin: 10px 0 30px; border: 5px dashed #ddd; background-color: #f9f9f9">
+  <counter count="10" name="mycounter_1"></counter>
+  <counter_value></counter_value>
+</div>
+<p>counter.html</p>
+<pre>
+BETINY.register({
+
+  init: dom => {
+
+    let count = dom.params.count;
+
+    dom.onclick = () => {
+
+      count++;
+
+      BETINY.fire('counterUpdate', {
+        counter: count,
+        name: dom.params.name
+      });
+
+    };
+
+  }
+
+});
+</pre>
+<p>counter_value.html</p>
+<pre>
+BETINY.register({
+
+  init: dom => {
+
+    BETINY.on('counterUpdate', evt => {
+      console.log("counterUpdate work :-)", evt.detail);
+      dom.innerHTML = evt.detail.counter;
+    })
+
+  }
+
+});
+</pre>
+
+      </tab>
+
+      <tab name="Placeholders">
+        <placeholders id="toto" class="yeahhh"></placeholders>
+      </tab>
+
+
+    </tabs>
+
+  </div>
+
+</body>
+</html>

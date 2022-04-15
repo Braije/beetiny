@@ -1,0 +1,125 @@
+<template>
+  <div class="topbar unselected">
+    <h1><b>Be</b>tiny <span>beta</span></h1>
+    <h2>{title}</h2>
+    <div class="topbar-actions">
+
+      <button data-if="help" name="help" data-href="{help}" type="button">
+        <icon name="help"></icon>
+        <span>Help</span>
+      </button>
+
+      <button data-if="demo" name="demo" type="button">
+        <icon name="eye"></icon>
+        <span>Demo</span>
+      </button>
+
+      <button data-if="!login" name="login" type="button" class="login">
+        <icon name="login"></icon>
+        <span>Login</span>
+      </button>
+
+      <button data-if="login" name="logout" type="button" class="login">
+        <icon name="logout"></icon>
+        <span>Logout</span>
+      </button>
+    </div>
+  </div>
+</template>
+
+<style>
+  .topbar {
+    background-color: #004494;
+    color: #fff;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-items: center;
+    box-shadow: 0 0 10px #444;
+  }
+  .topbar h1,
+  .topbar h2 {
+    padding: 0;
+    margin: 0;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-items: center;
+  }
+  .topbar h1 {
+    font-size: 42px;
+    position: relative;
+    padding: 4px 30px 0 20px;
+    background-color: #2c3e50;
+    background-color: rgba(0,0,0,0.25);
+  }
+  .topbar h1 b {
+    font-weight: normal;
+  }
+  .topbar h1 span {
+    position: absolute;
+    font-size: 10px;
+    text-transform: uppercase;
+    background-color: #090;
+    border-radius: 3px;
+    padding: 3px 7px;
+    line-height: 1;
+    top: 14px;
+    right: 30px;
+    letter-spacing: 1px;
+  }
+  .topbar h2 {
+    line-height: 1;
+    padding: 0 20px;
+    opacity: .25;
+    font-size: 32px;
+    letter-spacing: 1px;
+  }
+  .topbar-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    justify-items: center;
+    height: 80px;
+  }
+  .topbar-actions button {
+    color: #fff;
+    text-decoration: none;
+    line-height: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-items: center;
+    border: 0;
+    margin: 0;
+    padding: 16px 20px;
+    background-color: rgba(255,255,255,0.1);
+  }
+  .topbar-actions button span {
+    display: block;
+    padding: 8px 0 0;
+  }
+  .topbar-actions button.login {
+    background-color: rgba(0,0,0,0.25);
+  }
+</style>
+
+<script>
+BETINY.register({
+
+  init: (dom, params) => {
+
+    console.log(dom, params);
+    /*BETINY.template(dom, {
+        ui: {
+          topbar: {
+            help: "toto",
+            demo: "tutu",
+            login: false
+          }
+        }
+      });*/
+  }
+
+});
+</script>

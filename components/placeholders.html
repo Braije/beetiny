@@ -1,0 +1,273 @@
+<template>
+  <div id="{id}" class="header">
+    <div class="conditionalStatementAndReapeat">
+
+      <b>Data source</b>
+      <b>Conditionnal markup</b>
+      <b>Result</b>
+
+      <code>array: [1,2,3]</code>
+      <code class="collapse">{ a r r a y }</code>
+      <code>{array}</code>
+
+      <code>array: [1,2,3]</code>
+      <code>&lt;i data-repeat="array">{ . }&lt;/i></code>
+      <code><i data-repeat="array"> {.} </i></code>
+
+
+      <code>collection: [{ .. }, { .. }] </code>
+      <code class="collapse">{ c o l l e c t i o n }</code>
+      <code>{collection}</code>
+
+      <code>collection: [{ .. }, { .. }] </code>
+      <code>&lt;div data-if="!collection">...&lt;/div></code>
+      <code><p data-if="!collection">Should not be visible.</p></code>
+
+      <code>collection: [{ .. }, { .. }] </code>
+      <code>&lt;div data-if="collection">...&lt;/div></code>
+      <code><p data-if="collection">Should be visible.</p></code>
+
+      <code>object: { x: 1, y: 2 } </code>
+      <code class="collapse">{ o b j e c t }</code>
+      <code>{object}</code>
+
+      <code>boolean: true</code>
+      <code>&lt;div data-if="boolean">...&lt;/div></code>
+      <code><p data-if="boolean">Should be visible.</p></code>
+
+      <code>boolean: true</code>
+      <code>&lt;div data-if="!boolean">...&lt;/div></code>
+      <code><p data-if="!boolean">Should not be visible.</p></code>
+
+      <code>booleanFalse: false</code>
+      <code>&lt;div data-if="!booleanFalse">...&lt;/div></code>
+      <code><p data-if="!booleanFalse">Should be visible.</p></code>
+
+      <code>booleanFalse: false</code>
+      <code>&lt;div data-if="booleanFalse">...&lt;/div></code>
+      <code><p data-if="booleanFalse">Should not be visible.</p></code>
+
+      <code></code>
+      <code>&lt;div data-if="!unknown">...&lt;/div></code>
+      <code><p data-if="!unknown">Should be visible.</p></code>
+
+      <code></code>
+      <code>&lt;div data-if="unknown">...&lt;/div></code>
+      <code><p data-if="unknown">Should not be visible.</p></code>
+
+    </div>
+    <div class="stringAndFunctions">
+
+      <b>Placeholder</b><b>Result</b>
+      <b>Placeholder</b><b>Result</b>
+
+      <code>{ t i t l e }</code>
+      <code>{title}</code>
+
+      <code>{ u p p e r c a s e : t i t l e }</code>
+      <code>{uppercase:title}</code>
+
+      <code>{ l o w e r c a s e : t i t l e }</code>
+      <code>{lowercase:title}</code>
+
+      <code>{ b o o l e a n : t i t l e }</code>
+      <code>{boolean:title}</code>
+
+      <code>{ n u m b e r : t i t l e }</code>
+      <code>{number:title}</code>
+
+      <code>{ i d : }</code>
+      <code>{id:}</code>
+
+      <code>{ n u m b e r }</code>
+      <code>{number}</code>
+
+      <code>{ b o o l e a n : n u m b e r }</code>
+      <code>{boolean:number}</code>
+
+      <code>{ b o o l e a n }</code>
+      <code>{boolean}</code>
+
+      <code>{ n u m b e r : b o o l e a n }</code>
+      <code>{number:boolean}</code>
+
+      <code>{ n u m b e r : b o o l e a n F a l s e }</code>
+      <code>{number:booleanFalse}</code>
+
+    </div>
+    <div class="conditionalStatementAndReapeat nested">
+
+      <code class="preinside">
+        {code:collection}
+      </code>
+      <code>
+<pre style="background: transparent; border: 0; margin: 0; padding: 10px;">
+&lt;ul data-if="collection">
+  &lt;li data-repeat="collection">
+    { collection.name } &lt;b>{ collection.value }&lt;/b>
+    &lt;s data-if="collection.unexisting">collection.unexisting&lt;/s>
+    &lt;ul data-if="collection.nested">
+      &lt;li data-repeat="collection.nested">
+        { collection.nested.name } &lt;b>{ collection.nested.value }&lt;/b>
+        &lt;ul data-if="collection.nested.nested">
+          &lt;li data-repeat="collection.nested.nested">
+            { collection.nested.nested.name } &lt;b>{ collection.nested.nested.value }&lt;/b>
+          &lt;/li>
+        &lt;/ul>
+      &lt;/li>
+    &lt;/ul>
+  &lt;/li>
+&lt;/ul>
+</pre>
+
+      </code>
+      <code>
+        <ul data-if="collection">
+          <li data-repeat="collection">
+
+            {collection.name}
+            <b>{collection.value}</b>
+
+            <s data-if="collection.nested2">collection.nested2</s>
+
+            <!-- NESTED -->
+            <ul data-if="collection.nested">
+              <li data-repeat="collection.nested">
+
+                {collection.nested.name}
+                <b>{collection.nested.value}</b>
+
+                <!-- NESTED -->
+                <ul data-if="collection.nested.nested">
+                  <li data-repeat="collection.nested.nested">
+
+                    {collection.nested.nested.name}
+                    <b>{collection.nested.nested.value}</b>
+
+                  </li>
+                </ul>
+
+              </li>
+            </ul>
+
+          </li>
+        </ul>
+      </code>
+
+    </div>
+  </div>
+</template>
+
+<style>
+  .conditionalStatementAndReapeat,
+  .stringAndFunctions {
+    padding: 20px;
+    margin: 20px 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 20px;
+  }
+  .conditionalStatementAndReapeat {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .conditionalStatementAndReapeat code,
+  .stringAndFunctions code {
+    border: 1px solid #444;
+    padding: 10px;
+    background-color: #444;
+    color: #fff;
+    text-align: center;
+    letter-spacing: -3px;
+  }
+  .conditionalStatementAndReapeat code {
+    letter-spacing: 0;
+    text-align: left;
+  }
+  .stringAndFunctions code:nth-child(even) {
+    background-color: #f9f9f9;
+    border: 1px dashed #ccc;
+    color: #444;
+    text-align: left;
+    letter-spacing: 0;
+  }
+  .conditionalStatementAndReapeat code:nth-child(3n) {
+    background-color: #f9f9f9;
+    border: 1px dashed #ccc;
+    color: #444;
+    text-align: left;
+    letter-spacing: 0;
+  }
+  body code.collapse {
+    letter-spacing: -3px;
+  }
+  .preinside pre {
+    background-color: #444;
+    border: 0;
+  }
+  .nested {
+    grid-template-columns: minmax(auto, 33%) minmax(auto, 33%) minmax(auto, 33%);
+  }
+  .nested code {
+    overflow: hidden;
+    max-height: 300px;
+    padding: 0;
+  }
+  .nested code textarea,
+  .nested code pre {
+    overflow: auto;
+    max-height: 300px;
+    width: 100%;
+  }
+  .nested ul {
+    font-size: 16px;
+  }
+  .nested ul:first-child {
+    margin-top: 24px;
+    margin-left: 10px;
+  }
+</style>
+
+<script>
+BETINY.register({
+
+  init: container => {
+
+    BETINY.template(container, {
+
+      title: "Un Header",
+      number: 46,
+      boolean: true,
+      booleanFalse: false,
+
+      array: [1,2,3],
+
+      collection: [
+        {name: "level", value: 1},
+        {name: "level", value: 2, nested: [
+            { name: "level", value: 21, nested: [
+                { name: "level", value: 211},
+                { name: "level", value: 222},
+                { name: "level", value: 233}
+              ]},
+            { name: "level", value: 22},
+            { name: "level", value: 23}
+          ]},
+        {name: "level", value: 3}
+      ],
+
+      object: {
+        toto: 1,
+        tutu: 2,
+        tata: 3
+      }
+
+    });
+
+  },
+
+  template: () => {
+
+  }
+
+});
+</script>
