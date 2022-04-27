@@ -3,16 +3,13 @@
  * Welcome on my POC of custom web component manager.
  * It's a light re-usable components based on single
  * file that can be drive by any exotic markup.
- *
- * TODO: integration with GLOBAL to store values
  */
 
 ((config = {
 
-  url: '../components/{name}.html',
+  url: '/src/components/{name}.html',
   name: "BETINY",
-  namespace: "",
-  store: "GLOBAL"
+  namespace: ""
 
 }) => {
 
@@ -20,11 +17,18 @@
    * REFERENCES
    */
 
+  window["store"] = {};
+  window["local"] = {};
+  window["private"] = {};
+
+  // Use to minify and compile css from components.
+  let css = [];
+
   // Current name of tag process.
   let current = false;
 
   // Use to store reference template as STRING for each component tags.
-  const components = {};
+  window["components"] = {};
 
   // Easy and fast way to make the distinction between official tags.
   const tags = 'a,abbr,acronym,address,applet,area,article,aside,audio,b,base,basefont,bdi,bdo,bgsound,big,blink,' +
@@ -34,7 +38,7 @@
     'listing,main,map,mark,marquee,menu,menuitem,meta,meter,nav,nobr,noframes,noscript,object,ol,optgroup,option,' +
     'output,p,path,param,plaintext,pre,progress,q,rp,rt,ruby,s,samp,script,section,select,shadow,small,source,spacer,span,' +
     'strike,strong,style,sub,summary,sup,svg,table,tbody,td,template,textarea,tfoot,th,thead,time,title,tr,track,' +
-    'tt,u,ul,var,video,wbr,xmp,';
+    'tt,u,ul,var,video,wbr,xmp';
 
   // Use as playground to construct and build the new tag container.
   const cache = document.createElement('div');
@@ -76,16 +80,16 @@
   const register = config => {
 
     components[current] = {
-      ...config,
       ...{
-        template: components[current].template
-      }
+        template: components[current].template,
+        on: on,
+        fire: fire,
+        once: once
+      },
+      ...config
     };
 
-    // Forward 'betinyEnd' event to the ready method component.
-    if (components[current].ready) {
-      window.on('betinyEnd', components[current].ready);
-    }
+    //console.log("register current", current, config, components[current]);
 
   };
 
@@ -132,6 +136,10 @@
       return render(elm, components[ref]);
     }
 
+    /**
+     * GET COMPONENTS FILE
+     */
+
     fetch(config.url.replace("{name}", ref), {
 
       withCredentials: true
@@ -139,7 +147,7 @@
     }).then(response => {
 
       if (!response.ok) {
-        return skip(elm, 'File not found');
+        return skip(elm, 'File "' + current + '" not found');
       }
 
       response.text().then(body => {
@@ -160,11 +168,7 @@
         };
 
         if (style) {
-          let blob = new Blob([style.innerHTML], {type: 'text/css'});
-          let script = document.createElement('link');
-          script.rel = 'stylesheet';
-          document.body.appendChild(script);
-          script.href = window.URL.createObjectURL(blob);
+          css.push(style.innerHTML);
         }
 
         if (code) {
@@ -213,12 +217,12 @@
 
     // Collect attributes and content.
     let properties = {
-      slot: elm.innerHTML
+      slot: elm.innerHTML,
     };
     [...elm.attributes].forEach(attr => {
       let nodeName = attr.nodeName;
-      let cleanName = nodeName.startsWith(':') ? nodeName.split(':')[1] : nodeName;
-      properties[cleanName] = attr.nodeValue;
+      //let cleanName = nodeName.startsWith(':') ? nodeName.split(':')[1] : nodeName;
+      properties[nodeName] = attr.nodeValue;
     });
 
     // Source template as STRING to DOM.
@@ -240,13 +244,45 @@
     // Remove the original from the process.
     elm.remove();
 
+    /**
+     * INIT AND RENDER
+     */
+
     if (components[ref]) {
 
       if (components[ref].init) {
-        template(instance, properties);
-        components[ref].init(instance, properties);
+        components[ref].init();
+      }
+
+      if (components[ref].render) {
+        //template(instance, properties);
+        components[ref].render(instance, properties);
       }
     }
+
+    /**
+     * SURVEY
+     * TODO:
+     */
+
+    let refClean = ref.replace(/-/g,'');
+
+    // Register local entry.
+    window["local"][refClean] = ObservableSlim.create({
+      name: refClean
+    } , false, function (changes) {
+
+      var change = changes[0];
+
+      // name = "spaceslist".
+      var name = change.proxy.name;
+
+      // ref = "spaces-list".
+      if (components[ref] && components[ref].update) {
+        components[ref].update(change);
+      }
+
+    });
 
     collect();
 
@@ -257,8 +293,30 @@
    */
 
   const end = () => {
-    console.log("BETINY END");
-    window.fire("betinyEnd", components);
+
+    console.log("BETINY END", window.local, window.components["spaces-list"]);
+
+    /**
+     * CSS MINIFY AND COMPILE
+     * TODO: Optimize later :p
+     */
+
+    let minifyCSS = css.join(' ')
+        .replace(/\n/ig,'')
+        .replace(/\s\s+/g, ' ')
+        .replace(/ ?(}|:|;|{) /g,'$1');
+
+    let blob = new Blob( [minifyCSS], {type: 'text/css'});
+    let script = document.createElement('link');
+    script.rel = 'stylesheet';
+    document.body.appendChild(script);
+    script.href = window.URL.createObjectURL(blob);
+
+    /**
+     * PROPAGATE EVENT
+     */
+
+    window[config.name].fire("betinyEnd", components);
   };
 
   /**
@@ -343,13 +401,13 @@
 
   const dataRepeat = (dom, json) => {
 
-    dom.querySelectorAll("[data-repeat]").forEach( elm => {
+    dom.querySelectorAll("[data-for]").forEach( elm => {
 
-      let v = elm.getAttribute("data-repeat");
+      let v = elm.getAttribute("data-for");
       let d = json[v] || [];
       let o = typeof d[0] === 'object';
 
-      elm.removeAttribute("data-repeat");
+      elm.removeAttribute("data-for");
 
       // Clone.
       d.forEach(entry => {
@@ -411,45 +469,57 @@
 
   };
 
+
+  /**
+   * BEFORE START
+   * TODO: Get global object from storage or set a new one.
+   * TODO: let user manage themself this part !
+   */
+
+  const beforeCollect = () => {
+
+    // TEST.
+    window["private"] = {
+      login: false
+    };
+
+    collect();
+
+  };
+
+
+  /**
+   * EVENTS
+   * An event collection to propagate events and catch them.
+   */
+
+  const on = (...args) => {
+    return this.addEventListener(...args);
+  };
+  const fire = (name, params = {}) => {
+    return this.dispatchEvent(new CustomEvent(name, { detail: params }));
+  };
+  const once = (...args) => {
+    return this.addEventListener(...args, { once: true });
+  };
+
   /**
    * PUBLIC
    */
 
   window[config.name] = {
+    collect: collect,
     template: template,
-    id: format.id,
-    register: register
-  };
-
-  window[config.store] = {};
-
-  /**
-   * EVENTS
-   * An event collection to propagate events and catch them from anywhere.
-   * TODO: Object.prototype should be restricted to BETINY object?
-   */
-
-  Object.prototype.on = (...args) => {
-    return window.addEventListener(...args);
-  };
-
-  Object.prototype.once = (...args) => {
-    return window.addEventListener(...args, { once: true });
-  };
-
-  Object.prototype.fire = (name, params = {}) => {
-    return window.dispatchEvent(new CustomEvent(name, { detail: params }));
+    register: register,
+    on: on,
+    fire: fire,
+    once: once
   };
 
   /**
    * PROCESS
    */
 
-  window.addEventListener('load', collect);
-
-  // TODO: merge? Extend? Plugins?
-  setTimeout(() => {
-    aria.init(document.body);
-  }, 1000);
+  window.addEventListener('load', beforeCollect);
 
 })();

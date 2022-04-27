@@ -1,0 +1,45 @@
+<template>
+    <div class="main">
+        <topbar title="Dashboard"></topbar>
+        <div class="views"></div>
+    </div>
+</template>
+<script>
+BETINY.register({
+
+    init: () => {
+
+        window.addEventListener("popstate", (e) => {
+            console.log(e, location.hash);
+        });
+
+    },
+
+    update: () => {
+
+        console.log("ROUTE UPDATE", local.route.name);
+
+        this.content.innerHTML = "";
+        var dynamicTmpl = document.createElement(local.route.name);
+        this.content.appendChild(dynamicTmpl);
+
+        BETINY.collect();
+
+    },
+
+    render: (dom, args) => {
+
+        this.content = document.querySelector('.views');
+
+        local.views = args;
+
+        if (this.content && args.name) {
+            var dynamicTmpl = document.createElement(args.name);
+            this.content.innerHTML = "";
+            this.content.appendChild(dynamicTmpl);
+        }
+
+    }
+
+});
+</script>

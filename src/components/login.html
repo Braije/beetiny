@@ -15,18 +15,12 @@
 <script>
 BETINY.register({
 
-    init: (dom, params) => {
+    data: {
+      login: false
+    },
 
+    init: (dom, params) => {
         console.log(dom, params);
-        /*BETINY.template(dom, {
-            ui: {
-              topbar: {
-                help: "toto",
-                demo: "tutu",
-                login: false
-              }
-            }
-          });*/
     }
 
 });

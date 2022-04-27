@@ -77,3 +77,15 @@ Style and script will be converted into blob url and inject into the main page.
         │
         └─> <script src="blob:../50a774fe-e8eb-4430-a5a2-030b9fa7b484" type="text/javascript"></script>
 
+# tests
+
+    /posts	100 posts
+    /comments	500 comments
+    /albums	100 albums
+    /photos	5000 photos
+    /todos	200 todos
+    /users	10 users
+
+    fetch('https://jsonplaceholder.typicode.com/todos')
+    .then(response => response.json())
+    .then(json => console.log(json))
