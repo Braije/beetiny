@@ -1,16 +1,25 @@
 <template>
     <div class="main">
         <topbar title="Dashboard"></topbar>
-        <div class="views"></div>
+        <div class="route"></div>
     </div>
 </template>
 <script>
 BETINY.register({
 
+    // OPTIONAL: Overwrite initial reference name?
+    // local.route
+    name: "route",
+
     init: () => {
 
-        window.addEventListener("popstate", (e) => {
-            console.log(e, location.hash);
+        // console.log("ROUTE INIT", this.build);
+
+        let currentRoute = location.hash;
+
+        // TEST.
+        BETINY.on("popstate", (e) => {
+            console.log("popstate", currentRoute, location.hash);
         });
 
     },
@@ -29,9 +38,9 @@ BETINY.register({
 
     render: (dom, args) => {
 
-        this.content = document.querySelector('.views');
+        this.content = dom.querySelector('.route');
 
-        local.views = args;
+        local.route = args;
 
         if (this.content && args.name) {
             var dynamicTmpl = document.createElement(args.name);

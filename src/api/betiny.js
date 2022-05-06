@@ -3,13 +3,14 @@
  * Welcome on my POC of custom web component manager.
  * It's a light re-usable components based on single
  * file that can be drive by any exotic markup.
+ *
+ * TODO: collect on domchange :p
  */
 
 ((config = {
 
   url: '/src/components/{name}.html',
-  name: "BETINY",
-  namespace: ""
+  name: "BETINY"
 
 }) => {
 
@@ -21,27 +22,406 @@
   window["local"] = {};
   window["private"] = {};
 
+  // Use to store reference template as STRING for each component tags.
+  window["components"] = {};
+
   // Use to minify and compile css from components.
   let css = [];
+
+  // Use for stats.
+  let js = [];
 
   // Current name of tag process.
   let current = false;
 
-  // Use to store reference template as STRING for each component tags.
-  window["components"] = {};
-
   // Easy and fast way to make the distinction between official tags.
-  const tags = 'a,abbr,acronym,address,applet,area,article,aside,audio,b,base,basefont,bdi,bdo,bgsound,big,blink,' +
+  let tags = 'a,abbr,acronym,address,applet,area,article,aside,audio,b,base,basefont,bdi,bdo,bgsound,big,blink,' +
     'blockquote,body,br,button,canvas,caption,center,cite,code,col,colgroup,content,data,datalist,dd,decorator,del,' +
     'details,dfn,dir,div,dl,dt,element,em,embed,fieldset,figcaption,figure,font,footer,form,frame,frameset,' +
     'h1,h2,h3,h4,h5,h6,head,header,hgroup,hr,html,i,iframe,img,input,ins,isindex,kbd,keygen,label,legend,li,link,' +
     'listing,main,map,mark,marquee,menu,menuitem,meta,meter,nav,nobr,noframes,noscript,object,ol,optgroup,option,' +
     'output,p,path,param,plaintext,pre,progress,q,rp,rt,ruby,s,samp,script,section,select,shadow,small,source,spacer,span,' +
     'strike,strong,style,sub,summary,sup,svg,table,tbody,td,template,textarea,tfoot,th,thead,time,title,tr,track,' +
-    'tt,u,ul,var,video,wbr,xmp';
+    'tt,u,ul,var,video,wbr,xmp,';
 
   // Use as playground to construct and build the new tag container.
   const cache = document.createElement('div');
+
+  /**
+   * RENDER - COLLECT
+   * Collect the first exotic tag and forward to the process method.
+   */
+
+  const collect = () => {
+
+    let found = false;
+    let collection = document.querySelectorAll('body *');
+    for(let i = 0; i < collection.length; i++) {
+      let obj = collection[i];
+      if (tags.indexOf(obj.tagName.toLowerCase()+",") < 0) {
+        found = true;
+        extract(obj);
+        break;
+      }
+    }
+    if (!found) {
+      end();
+    }
+  };
+
+  /**
+   * RENDER - EXTRACT
+   * Load the file component and extract template, style and js.
+   * - Append style to body (unique).
+   * - Append js to body as BLOB (unique and secure)
+   * - Cache template reference as STRING.
+   * - On success, forward to RENDER method.
+   * - On error, forward to SKIP method.
+   *
+   * @param elm {object} - Tag source element as DOM.
+   */
+
+  const extract = elm => {
+
+    console.log("\nCOLLECT");
+    console.log("   ├─── FOUND\t  ", elm);
+
+    let ref = elm.tagName.toLowerCase();
+
+    current = ref;
+
+    // Already process.
+    if (components[ref]) {
+      //console.log("   └─── PROCESS");
+      //console.log("         │");
+      return render(elm, components[ref]);
+    }
+
+    let filePath = config.url.replace("{name}", ref.split('-').join('/'))
+
+    console.log("   ├─── LOAD\t\t", filePath);
+
+    // Get component file definition.
+    fetch(filePath).then(response => {
+
+      // Not found.
+      if (!response.ok) {
+        return skip(elm, 'File "' + current + '" not found');
+      }
+
+      // Process.
+      response.text().then(body => {
+
+        cache.innerHTML = body;
+
+        let template = cache.querySelector('template');
+        let style = cache.querySelector('style');
+        let code = cache.querySelector('script');
+        let log = [];
+
+        // Mandatory!?
+        // TODO: really need as mandatory?
+        if (!template) {
+          return skip(elm, "Template not found");
+        }
+
+        log.push("Template");
+
+        // Store style to inject later in the page in one step.
+        if (style) {
+          css.push(style.innerHTML);
+
+          log.push("Style");
+        }
+
+        // TODO: REGISTER SOME METHODS.
+        initiate({
+          build: template,
+          template: (template) ? template.innerHTML : '',
+          on: on,
+          off: off,
+          fire: fire,
+          once: once
+        });
+
+        // Register method from user then render.
+        if (code) {
+
+          js.push(code.innerHTML);
+
+          let blob = new Blob([code.innerHTML], {type: 'text/javascript'});
+          let script = document.createElement('script');
+          script.type = 'text/javascript';
+          script.onload = () => render(elm, components[ref]);
+          document.body.appendChild(script);
+          script.src = window.URL.createObjectURL(blob);
+
+          log.push("Script");
+        }
+
+        console.log("   ├─── EXTRACT");
+
+        if (log.length) {
+          console.log("   │     │");
+          log.map((key, index) => {
+            if (index === log.length - 1) {
+              console.log("   │     └─── ─ ─ ─\t", key);
+            }
+            else {
+              console.log("   │     ├─── ─ ─ ─\t", key);
+            }
+          });
+          console.log("   │");
+        }
+
+        // No register then render.
+        if (!code) {
+          render(elm, components[ref]);
+        }
+
+      }).catch(e => skip(elm, e.message))
+
+    }).catch(e => skip(elm, e.message));
+
+  };
+
+  /**
+   * RENDER - SKIP
+   * Simply remove the source TAG from the DOM, drop a message and continue.
+   *
+   * @param elm {object} - Tag source element as DOM.
+   * @param msg {string} - Error message.
+   */
+
+  const skip = (elm, msg) => {
+
+    // Remove the original from the process.
+    elm.remove();
+    collect();
+    console.error(msg);
+  };
+
+  /**
+   * RENDER - RENDER
+   * Perform the replacement of TAG source by template file.
+   *
+   * @param elm {object} - Tag source element as DOM.
+   * @param params {object} - Properties from file (template)
+   */
+
+  const render = (elm, params) => {
+
+    // Tag name.
+    let ref = elm.tagName.toLowerCase();
+
+    // Collect attributes and content.
+    let properties = {
+      slot: elm.innerHTML,
+    };
+
+    // Use any attributes as properties.
+    [...elm.attributes].forEach(attr => {
+      properties[attr.nodeName] = attr.nodeValue;
+    });
+
+    // Source template as STRING to DOM.
+    cache.innerHTML = params.template;
+
+    // Get DOM reference from MAIN ROOT container.
+    let instance = cache.querySelector('*');
+
+    current.dom = instance;
+
+    // Move it after the original component tag.
+    elm.after(instance);
+
+    // Remove the original from the process.
+    elm.remove();
+
+    /**
+     * INIT AND RENDER
+     */
+
+    if (components[ref].render) {
+      //template(instance, properties);
+
+      if (!components[ref].init) {
+        console.log("   └─── PROCESS 2");
+        console.log("         │");
+      }
+
+      console.log("         ├─── ─ ─ ─  RENDER");
+
+     components[ref].render(instance, properties);
+    }
+    else if (!components[ref].init) {
+      console.log("   └─── PROCESS 3");
+      console.log("         │");
+    }
+
+    // Use properties and content as placeholders.
+    replace(instance, properties);
+    console.log("         ├─── ─ ─ ─\t APPLY");
+
+    /**
+     * SURVEY
+     * TODO:
+     */
+
+    /*
+    if (window.ObservableSlim) {
+
+      let refClean = ref.replace(/-/g, '');
+
+      // Register local entry.
+      window["local"][refClean] = ObservableSlim.create({
+        name: refClean
+      }, false, function (changes) {
+
+        let change = changes[0];
+
+        // ref = "spaces-list".
+        if (components[ref] && components[ref].update) {
+          components[ref].update(change);
+        }
+
+      });
+
+    }
+
+    /* */
+
+    /**
+     * END PROCESS
+     */
+
+    console.log("         └─── ─ ─ ─\t END");
+
+    // PROCESS NEXT.
+    collect();
+
+  };
+
+  /**
+   * RENDER - REGISTER
+   * Allow you to bind method on specific component name.
+   *
+   * @param config {object} - Methods collection as object.
+   */
+
+  const register = (config) => {
+
+    let methods =  Object.keys(config);
+
+    if (methods.length) {
+
+      console.log("   ├─── EXTEND \t\t", "components[" + current + "]");
+      console.log("   │     │");
+
+      methods.map((key, index) => {
+        if (index === methods.length - 1) {
+          console.log("   │     └─── ─ ─ ─\t", key);
+        }
+        else {
+          console.log("   │     ├─── ─ ─ ─\t", key);
+        }
+      });
+
+      console.log("   │");
+
+    }
+
+    _record(config);
+
+  };
+
+  /**
+   * BIND SYSTEM METHOD
+   *
+   * @param config
+   */
+
+  const initiate = config => {
+
+    let methods =  Object.keys(config);
+
+    console.log("   ├─── REGISTER \t", "components[" + current + "]");
+
+    if (methods.length) {
+      console.log("   │     │");
+      methods.map((key, index) => {
+        if (index === methods.length - 1) {
+          console.log("   │     └─── ─ ─ ─\t", key);
+        }
+        else {
+          console.log("   │     ├─── ─ ─ ─\t", key);
+        }
+      });
+      console.log("   │");
+    }
+
+    _record({
+      ...{},
+      ...config
+    });
+
+  };
+
+  const _record = config => {
+
+    components[current] = {
+      ...components[current],
+      ...config
+    };
+
+    /**
+     * INIT
+     */
+
+    if (components[current].init) {
+
+      console.log("   └─── PROCESS 1");
+      console.log("         │");
+      console.log("         ├─── ─ ─ ─  INIT");
+      components[current].init();
+    }
+
+  };
+
+  /**
+   * RENDER - END
+   */
+
+  const end = () => {
+
+    console.log("\n  END ");
+    console.log("   ├─── PROXY\t\t", window.local);
+    console.log("   ├─── CSS\t\t\t", css.length);
+    console.log("   ├─── JS\t\t\t", js.length);
+    console.log("   └─── COMPONENTS\t", Object.keys(components).length);
+
+    /**
+     * CSS MINIFY AND COMPILE
+     * TODO: Optimize later :p
+     */
+
+    if (css.length) {
+      let minifyCSS = css.join(' ')
+          .replace(/\n/ig, '')
+          .replace(/\s\s+/g, ' ')
+          .replace(/ ?(}|:|;|{) /g, '$1');
+
+      let blob = new Blob([minifyCSS], {type: 'text/css'});
+      let script = document.createElement('link');
+      script.rel = 'stylesheet';
+      document.body.appendChild(script);
+      script.href = window.URL.createObjectURL(blob);
+
+      // Reset.
+      css = [];
+    }
+
+  };
 
   /**
    * TEMPLATE - FORMAT
@@ -68,255 +448,6 @@
     code: s => {
       return "<pre>" + JSON.stringify(s, "\n", 2) + "</pre>"
     }
-  };
-
-  /**
-   * REGISTER
-   * Allow you to bind method on specific component name.
-   *
-   * @param config {object} - Methods collection as object.
-   */
-
-  const register = config => {
-
-    components[current] = {
-      ...{
-        template: components[current].template,
-        on: on,
-        fire: fire,
-        once: once
-      },
-      ...config
-    };
-
-    //console.log("register current", current, config, components[current]);
-
-  };
-
-  /**
-   * COLLECT
-   * Collect the first exotic tag and forward to the process method.
-   */
-
-  const collect = () => {
-    let found = false;
-    let collection = document.querySelectorAll('body *');
-    for(let i = 0; i < collection.length; i++) {
-      let obj = collection[i];
-      if (tags.indexOf(obj.tagName.toLowerCase()+",") < 0) {
-        found = true;
-        process(obj);
-        break;
-      }
-    }
-    if (!found) {
-      end();
-    }
-  };
-
-  /**
-   * PROCESS
-   * Load the file component and extract template, style and js.
-   * - Append style to body (unique).
-   * - Append js to body as BLOB (unique and secure)
-   * - Cache template reference as STRING.
-   * - On success, forward to RENDER method.
-   * - On error, forward to SKIP method.
-   *
-   * @param elm {object} - Tag source element as DOM.
-   */
-
-  const process = elm => {
-
-    let ref = elm.tagName.toLowerCase();
-
-    current = ref;
-
-    if (components[ref]) {
-      return render(elm, components[ref]);
-    }
-
-    /**
-     * GET COMPONENTS FILE
-     */
-
-    fetch(config.url.replace("{name}", ref), {
-
-      withCredentials: true
-
-    }).then(response => {
-
-      if (!response.ok) {
-        return skip(elm, 'File "' + current + '" not found');
-      }
-
-      response.text().then(body => {
-
-        let tmp = document.createElement('div');
-        tmp.innerHTML = body;
-
-        let template = tmp.querySelector('template');
-        let style = tmp.querySelector('style');
-        let code = tmp.querySelector('script');
-
-        if (!template) {
-          return skip(elm, "Template not found");
-        }
-
-        components[ref] = {
-          template: (template) ? template.innerHTML : ''
-        };
-
-        if (style) {
-          css.push(style.innerHTML);
-        }
-
-        if (code) {
-          let blob = new Blob([code.innerHTML], {type: 'text/javascript'});
-          let script = document.createElement('script');
-          script.type = 'text/javascript';
-          script.onload = () => render(elm, components[ref]);
-          document.body.appendChild(script);
-          script.src = window.URL.createObjectURL(blob);
-        }
-        else {
-          render(elm, components[ref]);
-        }
-
-      }).catch(e => skip(elm, e.message))
-
-    }).catch(e => skip(elm, e.message));
-
-  };
-
-  /**
-   * SKIP
-   * Simply remove the source TAG from the DOM, drop a message and continue.
-   *
-   * @param elm {object} - Tag source element as DOM.
-   * @param msg {string} - Error message.
-   */
-
-  const skip = (elm, msg) => {
-    elm.outerHTML = "";
-    collect();
-    console.error(msg);
-  };
-
-  /**
-   * RENDER
-   * Perform the replacement of TAG source by template file.
-   *
-   * @param elm {object} - Tag source element as DOM.
-   * @param params {object} - Properties from file (template)
-   */
-
-  const render = (elm, params) => {
-
-    let ref = elm.tagName.toLowerCase();
-
-    // Collect attributes and content.
-    let properties = {
-      slot: elm.innerHTML,
-    };
-    [...elm.attributes].forEach(attr => {
-      let nodeName = attr.nodeName;
-      //let cleanName = nodeName.startsWith(':') ? nodeName.split(':')[1] : nodeName;
-      properties[nodeName] = attr.nodeValue;
-    });
-
-    // Source template as STRING to DOM.
-    cache.innerHTML = params.template;
-
-    // Use properties and content as placeholders.
-    replace(cache, properties);
-
-    // Get DOM reference from MAIN ROOT container.
-    let instance = cache.querySelector('*');
-
-    // Bind properties for later usage?
-    instance.params = properties;
-    instance.original = elm;
-
-    // Move it after the original component tag.
-    elm.after(instance);
-
-    // Remove the original from the process.
-    elm.remove();
-
-    /**
-     * INIT AND RENDER
-     */
-
-    if (components[ref]) {
-
-      if (components[ref].init) {
-        components[ref].init();
-      }
-
-      if (components[ref].render) {
-        //template(instance, properties);
-        components[ref].render(instance, properties);
-      }
-    }
-
-    /**
-     * SURVEY
-     * TODO:
-     */
-
-    let refClean = ref.replace(/-/g,'');
-
-    // Register local entry.
-    window["local"][refClean] = ObservableSlim.create({
-      name: refClean
-    } , false, function (changes) {
-
-      var change = changes[0];
-
-      // name = "spaceslist".
-      var name = change.proxy.name;
-
-      // ref = "spaces-list".
-      if (components[ref] && components[ref].update) {
-        components[ref].update(change);
-      }
-
-    });
-
-    collect();
-
-  };
-
-  /**
-   * END
-   */
-
-  const end = () => {
-
-    console.log("BETINY END", window.local, window.components["spaces-list"]);
-
-    /**
-     * CSS MINIFY AND COMPILE
-     * TODO: Optimize later :p
-     */
-
-    let minifyCSS = css.join(' ')
-        .replace(/\n/ig,'')
-        .replace(/\s\s+/g, ' ')
-        .replace(/ ?(}|:|;|{) /g,'$1');
-
-    let blob = new Blob( [minifyCSS], {type: 'text/css'});
-    let script = document.createElement('link');
-    script.rel = 'stylesheet';
-    document.body.appendChild(script);
-    script.href = window.URL.createObjectURL(blob);
-
-    /**
-     * PROPAGATE EVENT
-     */
-
-    window[config.name].fire("betinyEnd", components);
   };
 
   /**
@@ -469,7 +600,6 @@
 
   };
 
-
   /**
    * BEFORE START
    * TODO: Get global object from storage or set a new one.
@@ -477,16 +607,8 @@
    */
 
   const beforeCollect = () => {
-
-    // TEST.
-    window["private"] = {
-      login: false
-    };
-
     collect();
-
   };
-
 
   /**
    * EVENTS
@@ -496,6 +618,9 @@
   const on = (...args) => {
     return this.addEventListener(...args);
   };
+  const off = (...args) => {
+    return this.removeEventListener(...args);
+  };
   const fire = (name, params = {}) => {
     return this.dispatchEvent(new CustomEvent(name, { detail: params }));
   };
@@ -504,14 +629,16 @@
   };
 
   /**
-   * PUBLIC
+   * EXPOSE API
    */
 
   window[config.name] = {
+
     collect: collect,
-    template: template,
+    // template: template,
     register: register,
     on: on,
+    off: off,
     fire: fire,
     once: once
   };
