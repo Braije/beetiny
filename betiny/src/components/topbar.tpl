@@ -1,7 +1,7 @@
 <template>
   <div class="topbar flex items-center select-none text-white relative bg-blue-900">
 
-    <h1><b>Be</b>tiny <span>beta</span></h1>
+    <h1><b>Be</b>tiny <span>Beta</span></h1>
 
     <h2>{title}</h2>
 

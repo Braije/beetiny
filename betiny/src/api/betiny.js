@@ -22,22 +22,23 @@
       'strike,strong,style,sub,summary,sup,svg,table,tbody,td,template,textarea,tfoot,th,thead,time,title,tr,track,' +
       'tt,u,ul,var,video,wbr,xmp,',
 
+  /**
+   * STORAGE WRAPPER
+   */
 
-  // TODO?
-  store: name => {
-
-    return {
-      set: () => {
-
+  store: {
+      set: (name, value) => {
+        localStorage.setItem(name, JSON.stringify(value));
       },
-      get: () => {
-
+      get: (name) => {
+        return JSON.parse(localStorage.getItem(name));
+      },
+      remove: (name) => {
+        localStorage.removeItem(name);
       }
-    }
-
   }
 
-}) => {
+}, B, r, a, i, j, e) => {
 
   /**
    * REFERENCES
@@ -64,7 +65,6 @@
    */
 
   const collect = () => {
-
     let found = false;
     let collection = document.querySelectorAll('body *');
     for(let i = 0; i < collection.length; i++) {
@@ -94,8 +94,8 @@
 
   const extract = elm => {
 
-    console.log("\nCOLLECT");
-    console.log("   ├─── FOUND\t  ", elm);
+    //console.log("\nCOLLECT");
+    //console.log("   ├─── FOUND\t  ", elm);
 
     let ref = elm.tagName.toLowerCase();
 
@@ -108,7 +108,7 @@
 
     let filePath = config.url.replace("{name}", ref.split('-').join('/'))
 
-    console.log("   ├─── LOAD\t\t", filePath);
+    //console.log("   ├─── LOAD\t\t", filePath);
 
     // Get component file definition.
     fetch(filePath).then(response => {
@@ -169,9 +169,9 @@
 
         }
 
-        console.log("   ├─── EXTRACT\t\t", log.join(' '));
+        //console.log("   ├─── EXTRACT\t\t", log.join(' '));
 
-        if (log.length > 10) {
+        /*if (log.length > 10) {
           console.log("   │     │");
           log.map((key, index) => {
             if (index === log.length - 1) {
@@ -182,7 +182,7 @@
             }
           });
           console.log("   │");
-        }
+        }*/
 
         // No register then render.
         if (!code) {
@@ -205,7 +205,7 @@
 
   const skip = (elm, msg) => {
 
-    console.log("         ├─── ─ ─ ─  SKIP\t\t", msg);
+    //console.log("         ├─── ─ ─ ─  SKIP\t\t", msg);
 
     // Remove the original from the process.
     elm.remove();
@@ -257,8 +257,8 @@
      * INIT AND RENDER
      */
 
-    console.log("   └─── PROCESS");
-    console.log("         │");
+    //console.log("   └─── PROCESS");
+    //console.log("         │");
 
     // console.log("         ├─── ─ ─ ─  BIND\t\t");
 
@@ -279,6 +279,7 @@
       self.fire = window[config.name].fire;
       self.once = window[config.name].once;
       self.collect = window[config.name].collect;
+      self.store = config.store;
 
       return self;
 
@@ -291,14 +292,14 @@
     let process = instance.bind();
 
     if (process.init) {
-      console.log("         ├─── ─ ─ ─  INIT");
+      //console.log("         ├─── ─ ─ ─  INIT");
       process.init();
       delete components[current].init;
       delete process.init;
     }
 
     if (process.render) {
-      console.log("         ├─── ─ ─ ─  RENDER");
+      //console.log("         ├─── ─ ─ ─  RENDER");
       process.render();
       delete process.render;
     }
@@ -316,7 +317,7 @@
      * END PROCESS
      */
 
-    console.log("         └─── ─ ─ ─\t NEXT", properties);
+    //console.log("         └─── ─ ─ ─\t NEXT", properties);
 
     // PROCESS NEXT.
     // setTimeout(collect, 0);
@@ -334,7 +335,7 @@
   const register = (config = {}) => {
 
     if (Object.keys(config).length) {
-      console.log("   ├─── REGISTER\t");
+      //console.log("   ├─── REGISTER\t");
     }
 
     components[current] = {

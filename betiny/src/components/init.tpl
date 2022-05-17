@@ -18,25 +18,22 @@ BETINY.register({
 
     init: () => {
 
-        /**
-         * STORE
-         *
-         * @param name
-         * @returns {{set: set, get: get}}
-         */
+        const encode = (str) => {
+            return window.btoa(unescape(encodeURIComponent( str )));
+        }
 
-        window.store = name => {
+        const decode = (str) => {
+            return decodeURIComponent(escape(window.atob( str )));
+        }
 
-            return {
-                set: () => {
-
-                },
-                get: () => {
-
-                }
-            }
-
-        };
+        this.store.set("toto", { toto: "tutu" });
+        this.store.set("boolean", false);
+        this.store.set("boolean2", true);
+        this.store.set("number1", 0);
+        this.store.set("number2", 10);
+        this.store.set("number3", 10.5);
+        this.store.set("encode", encode('✓ à la mode'));
+        this.store.set("decode", decode('4pyTIMOgIGxhIG1vZGU='));
 
         /**
          * LOCAL
