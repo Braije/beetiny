@@ -7,9 +7,17 @@ Goal is to describe components that can be re-use without dependencies.
     <script src="betiny.js"></script>
 
 # Config
-TODO
-- setup the path location of components?
-- specify namespace?
+Freedoom :-)
+- Define your path location of your own components.
+- {name} is the placholder replacement for each exotic tag name discover into your page.
+- Define yours own extention (.tpl)
+- folders define the preset of validate subfolder checking (ok j'dois encore trouver comment l'expliquer car madame me demande de venir me coucher)
+
+
+    <betiny 
+        path="./components/{name}.tpl"
+        folders="core,plugins"
+    ></betiny>
 
 # Main idea
 Free to use any tags. They should be closed and will be auto loaded like this:
@@ -59,3 +67,38 @@ Define your template, keep the control :-)
             BETINY.register({ ... });
         </script>
 
+# Plugins - Storage
+Storage plugins should not be used to store sensitive data :-)
+This plugins used "localStorage" behind the scene.
+Value are "encoding" (compress) to reduce the limitation size by entry (5mb).
+
+## How to embed
+
+    // Basic. -> /components/storage.tpl
+    <storage store="xxx"></storage>
+    
+    // Folder preset -> /components/plugins/storage.tpl
+    <plugins name="storage" store="xxx"></plugins>
+
+    // Folder discover -> -> /components/any/storage.tpl
+    <any name="storage" store="xxx"></any>
+    
+## API (WIP)
+
+    // xxx = store attribute :-)
+
+    // TODO: store auto
+    this.store(xxx); 
+
+    // Return the whole xxx object.
+    this.store(xxx).get();
+
+    // Return the nested.properties value or undifined.
+    this.store(xxx).get("nested.properties");
+    
+    // Overwrite xxx object by [ANY] value.
+    this.store(xxx).set([ANY]);
+
+    // TODO? Update xxx object based on nested.properties?
+    this.store(xxx).set("nested.properties", newValue); 
+        
