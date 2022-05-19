@@ -14,16 +14,30 @@ BETINY.register({
 
     init: () => {
 
-        this.container = this.elm.querySelector('.route');
-        this.current = this.attr.name || "Home";
+        // console.log("ROUTE INIT", window.local);
 
-        this.on("popstate", (() => {
+        this.container = this.elm.querySelector('.route');
+        this.current = location.hash.split('/')[1] || window.local.route || this.attr.name  || "home";
+
+        this.on('routeChange', e => {
+            window.local.route = e.detail;
+            this.store.set("toto", window.local);
+        });
+
+        this.on("popstate", () => {
+
+            // #/toto/tutu => toto
             this.current = location.hash.split('/')[1];
+
+            // <div class="route"></div>
             this.container.innerHTML = "";
+
+            // home => <home>
             this.container.appendChild(document.createElement( this.current ));
-            this.fire('routeChange', this.current);
+
             this.collect();
-        }));
+
+        });
 
         this.on('betinyEnd', () => {
             this.fire('routeChange', this.current);
@@ -33,9 +47,9 @@ BETINY.register({
 
     render: () => {
 
-        if (this.container && this.attr.name) {
+        if (this.container && this.current) {
             this.container.innerHTML = "";
-            this.container.appendChild(document.createElement(this.attr.name));
+            this.container.appendChild(document.createElement(this.current));
         }
 
     }

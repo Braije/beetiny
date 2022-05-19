@@ -33,7 +33,7 @@
     background-position: center center;
     background-repeat: repeat;
     background-size: cover;
-    background-image: url("/betiny/src/images/background-bottom.jpg");
+    background-image: url("./images/background-bottom.jpg");
   }
   .topbar h1,
   .topbar h2 {

@@ -9,9 +9,8 @@
                 name="toto"
                 value="{local:toto}"
             >
+            <input type="range" value="10"/>
         </div>
-        <p>
-            https://hacks.mozilla.org/2012/02/storing-images-and-files-in-indexeddb/
-        </p>
+
     </div>
 </template>

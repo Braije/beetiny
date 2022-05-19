@@ -7,13 +7,17 @@
     <title>Betiny - POC</title>
 
     <!-- https://cdn.tailwindcss.com -->
-    <script src="/betiny/src/js/tailwindcss.js"></script>
-    <script src="/betiny/src/api/betiny.js"></script>
+    <script src="/demo/js/tailwindcss.js"></script>
+    <script src="../api/betiny.js"></script>
 
 </head>
 <body>
 
-    <init></init>
+    <betiny path="./components/{name}.tpl">
+        <plugins name="storage" store="toto"></plugins>
+    </betiny>
+
+    <route name="home"></route>
 
 </body>
 </html>

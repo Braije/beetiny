@@ -7,57 +7,104 @@
  * TODO: collect on domchange :p
  */
 
-((config = {
-
-  name: "BETINY",
-
-  url: '/betiny/src/components/{name}.tpl',
-
-  tags: 'a,abbr,acronym,address,applet,area,article,aside,audio,b,base,basefont,bdi,bdo,bgsound,big,blink,' +
-      'blockquote,body,br,button,canvas,caption,center,cite,code,col,colgroup,content,data,datalist,dd,decorator,del,' +
-      'details,dfn,dir,div,dl,dt,element,em,embed,fieldset,figcaption,figure,font,footer,form,frame,frameset,' +
-      'h1,h2,h3,h4,h5,h6,head,header,hgroup,hr,html,i,iframe,img,input,ins,isindex,kbd,keygen,label,legend,li,link,' +
-      'listing,main,map,mark,marquee,menu,menuitem,meta,meter,nav,nobr,noframes,noscript,object,ol,optgroup,option,' +
-      'output,p,path,param,plaintext,pre,progress,q,rp,rt,ruby,s,samp,script,section,select,shadow,small,source,spacer,span,' +
-      'strike,strong,style,sub,summary,sup,svg,table,tbody,td,template,textarea,tfoot,th,thead,time,title,tr,track,' +
-      'tt,u,ul,var,video,wbr,xmp,',
-
-  /**
-   * STORAGE WRAPPER
-   */
-
-  store: {
-      set: (name, value) => {
-        localStorage.setItem(name, JSON.stringify(value));
-      },
-      get: (name) => {
-        return JSON.parse(localStorage.getItem(name));
-      },
-      remove: (name) => {
-        localStorage.removeItem(name);
-      }
-  }
-
-}, B, r, a, i, j, e) => {
+((B,r,a,i,j,e) => {
 
   /**
    * REFERENCES
    */
 
-  // Use to store reference template as STRING for each component tags.
+  // Location of components files.
+  let url = './components/{name}.tpl';
+
+  // Tag = subfolder.
+  let paths = ["core","plugins","ext"];
+
+  // List of "official" tags, use ',' at the end! :-)
+  let tags = 'a,abbr,acronym,address,applet,area,article,aside,audio,b,base,basefont,bdi,bdo,bgsound,big,blink,' +
+  'blockquote,body,br,button,canvas,caption,center,cite,code,col,colgroup,content,data,datalist,dd,decorator,del,' +
+  'details,dfn,dir,div,dl,dt,element,em,embed,fieldset,figcaption,figure,font,footer,form,frame,frameset,' +
+  'h1,h2,h3,h4,h5,h6,head,header,hgroup,hr,html,i,iframe,img,input,ins,isindex,kbd,keygen,label,legend,li,link,' +
+  'listing,main,map,mark,marquee,menu,menuitem,meta,meter,nav,nobr,noframes,noscript,object,ol,optgroup,option,' +
+  'output,p,path,param,plaintext,pre,progress,q,rp,rt,ruby,s,samp,script,section,select,shadow,small,source,spacer,span,' +
+  'strike,strong,style,sub,summary,sup,svg,table,tbody,td,template,textarea,tfoot,th,thead,time,title,tr,track,' +
+  'tt,u,ul,var,video,wbr,xmp,';
+
+  // Use to store reference of each component tags.
   let components = {};
 
   // Use to minify and compile css from components.
   let css = [];
 
-  // Use for stats.
-  let js = [];
-
   // Current name of tag process.
   let current = false;
 
   // Use as playground to construct and build the new tag container.
-  const cache = document.createElement('div');
+  let cache = document.createElement('div');
+
+  /**
+   * DOM CHANGE
+   */
+
+  let DOMSubtreeModified;
+  document.addEventListener('DOMSubtreeModified', (e) => {
+    clearTimeout(DOMSubtreeModified);
+    DOMSubtreeModified = setTimeout(() => {
+      console.log("DOMSubtreeModified debounce");
+    }, 250);
+  });
+
+  let timer;
+  const observer = new MutationObserver((mutations, observer) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      console.log("MutationObserver debounce");
+    }, 250);
+  });
+
+  observer.observe(document, {
+    subtree: true,
+    attributes: true,
+    childList: true
+  });
+
+  const survey = () => {
+    [].forEach.call(document.querySelectorAll("input, textarea, select"), elm => {
+      elm.addEventListener("change", () => {
+        console.log("change", elm.value);
+      });
+    });
+  }
+
+  /**
+   * INITIALIZE
+   * Update config based on <betiny> attributes.
+   *
+   * TODO: review attributes name and local variables?
+   */
+
+  const intitialize = elm => {
+
+    on("betinyEnd", survey);
+
+    // User define another location of components folder.
+    url = elm.getAttribute('path') || url;
+
+    // Preset of folders.
+    let folders = elm.getAttribute('folders');
+    paths = folders ? folders.split(',') : paths;
+
+    // Slot mimic :-)
+    [].forEach.call(elm.querySelectorAll('*'), child => {
+      elm.before(child);
+    });
+
+    // Remove <betiny>
+    elm.remove();
+
+    // Process next.
+    collect();
+
+  };
 
   /**
    * RENDER - COLLECT
@@ -67,9 +114,9 @@
   const collect = () => {
     let found = false;
     let collection = document.querySelectorAll('body *');
-    for(let i = 0; i < collection.length; i++) {
+    for(i = 0; i < collection.length; i++) {
       let obj = collection[i];
-      if (config.tags.indexOf(obj.tagName.toLowerCase()+",") < 0) {
+      if (tags.indexOf(obj.tagName.toLowerCase()+",") < 0) {
         found = true;
         extract(obj);
         break;
@@ -83,38 +130,59 @@
   /**
    * RENDER - EXTRACT
    * Load the file component and extract template, style and js.
-   * - Append style to body (unique).
-   * - Append js to body as BLOB (unique and secure)
+   * - Append style to body.
+   * - Append js to body.
    * - Cache template reference as STRING.
    * - On success, forward to RENDER method.
    * - On error, forward to SKIP method.
    *
    * @param elm {object} - Tag source element as DOM.
+   * @param path {string}
    */
 
-  const extract = elm => {
+  const extract = (elm, path) => {
 
-    //console.log("\nCOLLECT");
-    //console.log("   ├─── FOUND\t  ", elm);
+    current = elm.tagName.toLowerCase();
+    j = current + "-" + elm.getAttribute('name');
+    e = components[current] || components[j];
 
-    let ref = elm.tagName.toLowerCase();
-
-    current = ref;
-
-    // Already process.
-    if (components[ref]) {
-      return render(elm, components[ref]);
+    if (current === "betiny") {
+      return intitialize(elm);
     }
 
-    let filePath = config.url.replace("{name}", ref.split('-').join('/'))
+    // Already process.
+    if (components[current]) {
+      return render(elm, components[current]);
+    }
+    else if (components[j]) {
+      current = j;
+      return render(elm, components[j]);
+    }
 
-    //console.log("   ├─── LOAD\t\t", filePath);
+    let filePath = path || url.replace("{name}", current.split('-').join('/'))
+    let subPath = url.replace("{name}", current + "/" + elm.getAttribute('name'));
+
+    // Preset of folders?
+    if (paths.indexOf(current) > -1) {
+      filePath = subPath;
+      current = j;
+    }
+
+    if (path) {
+      current = j;
+    }
 
     // Get component file definition.
     fetch(filePath).then(response => {
 
       // Not found.
       if (!response.ok) {
+
+        // Maybe subPath?
+        if (!path) {
+          return extract(elm, subPath);
+        }
+
         return skip(elm, 'File "' + current + '" not found');
       }
 
@@ -126,72 +194,31 @@
         let template = cache.querySelector('template');
         let style = cache.querySelector('style');
         let code = cache.querySelector('script');
-        let log = [];
-
-        // Mandatory!?
-        // TODO: really need as mandatory?
-        if (!template) {
-          return skip(elm, "Template not found");
-        }
-
-        log.push("<template>");
 
         // Store style to inject later in the page in one step.
         if (style) {
           css.push(style.innerHTML);
-
-          log.push("<style>");
         }
 
-        //
-        components[ref] = {
+        // ...
+        components[current] = {
           template: (template) ? template.innerHTML : ''
         };
 
         // Register method from user then render.
         if (code) {
-
-          js.push(code.innerHTML);
-
-          //let blob = new Blob([code.innerHTML], {type: 'text/javascript'});
           let script = document.createElement('script');
           script.type = 'text/javascript';
-          //script.onload = () => render(elm, components[ref]);
           script.innerHTML = code.innerHTML;
           document.body.appendChild(script);
-          //script.src = window.URL.createObjectURL(blob);
-
-          log.push("<script>");
-
-          components[ref].script = script;
-
-          render(elm, components[ref]);
-
+          components[current].script = script;
         }
 
-        //console.log("   ├─── EXTRACT\t\t", log.join(' '));
+        render(elm, components[current]);
 
-        /*if (log.length > 10) {
-          console.log("   │     │");
-          log.map((key, index) => {
-            if (index === log.length - 1) {
-              console.log("   │     └─── ─ ─ ─\t", key);
-            }
-            else {
-              console.log("   │     ├─── ─ ─ ─\t", key);
-            }
-          });
-          console.log("   │");
-        }*/
+      }).catch(e => skip(elm, e))
 
-        // No register then render.
-        if (!code) {
-          render(elm, components[ref]);
-        }
-
-      }).catch(e => skip(elm, e.message))
-
-    }).catch(e => skip(elm, e.message));
+    }).catch(e => skip(elm, e));
 
   };
 
@@ -205,7 +232,9 @@
 
   const skip = (elm, msg) => {
 
-    //console.log("         ├─── ─ ─ ─  SKIP\t\t", msg);
+    if (msg) {
+      console.log(msg);
+    }
 
     // Remove the original from the process.
     elm.remove();
@@ -238,14 +267,7 @@
     cache.innerHTML = params.template;
 
     // Get DOM reference from MAIN ROOT container.
-    let instance = cache.querySelector('*');
-
-    // Invalid template.
-    if (!instance) {
-      console.log("Your template doesn't contain any TAG?");
-      elm.remove();
-      return collect();
-    }
+    let instance = cache.querySelector('*') || document.createElement("div");
 
     // Move it after the original component tag.
     elm.after(instance);
@@ -257,32 +279,25 @@
      * INIT AND RENDER
      */
 
-    //console.log("   └─── PROCESS");
-    //console.log("         │");
-
-    // console.log("         ├─── ─ ─ ─  BIND\t\t");
-
     instance.bind = () => {
 
       let self = this;
       let cfg = components[current];
 
-      Object.keys(cfg).map(method => {
-        self[method] = cfg[method];
+      // From betiny to instance
+      for (var m in B) {
+        self[m] = B[m];
+      }
+
+      // From custom method user to instance.
+      Object.keys(cfg).map(m => {
+        self[m] = cfg[m];
       });
 
       self.elm = instance;
       self.attr = properties;
 
-      self.on = window[config.name].on;
-      self.off = window[config.name].off;
-      self.fire = window[config.name].fire;
-      self.once = window[config.name].once;
-      self.collect = window[config.name].collect;
-      self.store = config.store;
-
       return self;
-
     };
 
     /**
@@ -291,15 +306,14 @@
 
     let process = instance.bind();
 
+    // Trigger only 1 time
     if (process.init) {
-      //console.log("         ├─── ─ ─ ─  INIT");
       process.init();
       delete components[current].init;
       delete process.init;
     }
 
     if (process.render) {
-      //console.log("         ├─── ─ ─ ─  RENDER");
       process.render();
       delete process.render;
     }
@@ -308,7 +322,7 @@
     dataIf(instance, properties);
     // replace(instance, properties);
 
-    // CLEAN UP?
+    // Remove script from the page.
     if (components[current].script) {
       components[current].script.remove();
     }
@@ -317,10 +331,6 @@
      * END PROCESS
      */
 
-    //console.log("         └─── ─ ─ ─\t NEXT", properties);
-
-    // PROCESS NEXT.
-    // setTimeout(collect, 0);
     collect();
 
   };
@@ -333,16 +343,10 @@
    */
 
   const register = (config = {}) => {
-
-    if (Object.keys(config).length) {
-      //console.log("   ├─── REGISTER\t");
-    }
-
     components[current] = {
       ...components[current],
       ...config
     };
-
   };
 
   /**
@@ -350,12 +354,6 @@
    */
 
   const end = () => {
-
-    console.log("\n  END ");
-    console.log("   ├─── LOCAL\t\t", window.local);
-    console.log("   ├─── CSS\t\t\t", css.length);
-    console.log("   ├─── JS\t\t\t", js.length);
-    console.log("   └─── COMPONENTS\t", Object.keys(components).length);
 
     /**
      * CSS MINIFY AND COMPILE
@@ -372,25 +370,10 @@
       style.innerHTML = minifyCSS;
       document.body.appendChild(style);
 
-      /*
-      let s = document.createElement('script');
-      s.innerHTML = "console.log('tototototoototo');";
-      document.body.appendChild(s);
-      */
-
-      /*
-      let blob = new Blob([minifyCSS], {type: 'text/css'});
-      let script = document.createElement('link');
-      script.rel = 'stylesheet';
-      document.body.appendChild(script);
-      script.href = window.URL.createObjectURL(blob);
-      */
-
     }
 
     // Reset.
     css = [];
-    js = [];
 
     fire("betinyEnd");
 
@@ -552,28 +535,6 @@
   };
 
   /**
-   * TEMPLATE
-   *
-   * @param container
-   * @param data
-   * @returns {string|string|*}
-   */
-
-  const template = (container, data) => {
-
-    replace(container, data);
-    dataIf(container, data);
-    dataRepeat(container, data);
-
-    // container.innerHTML = container.innerHTML.replace(/{([\w_\-\.\:]+)}/g, '')
-    // .replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '')
-    // .replace(/(<!--.*?-->)|(<!--[\S\s]+?-->)|(<!--[\S\s]*?$)/g, '');
-
-    return container.outerHTML;
-
-  };
-
-  /**
    * EVENTS
    * An event collection to propagate events and catch them.
    */
@@ -595,19 +556,25 @@
    * EXPOSE API
    */
 
-  window[config.name] = {
+  B = {
+    extend: A => {
+      B = {...B,...A};
+    }
+  };
+
+  B.extend({
     collect: collect,
     register: register,
     on: on,
     off: off,
     fire: fire,
     once: once
-  };
+  });
 
-  /**
-   * PROCESS
-   */
+  // Expose.
+  window.BETINY = B;
 
+  // Run.
   window.addEventListener('load', collect);
 
 })();

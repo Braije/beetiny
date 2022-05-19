@@ -7,25 +7,21 @@ Goal is to describe components that can be re-use without dependencies.
     <script src="betiny.js"></script>
 
 # Config
-Edit 'betiny.js' and updated some config parameters 
-
-    ((config = {
-
-        url: '../components/{name}.html',
-        name: "BETINY",
-        namespace: "",
-        store: "GLOBAL"
-        
-    }) => {
+TODO
+- setup the path location of components?
+- specify namespace?
 
 # Main idea
-Free to use any tags. They should be closed.
+Free to use any tags. They should be closed and will be auto loaded like this:
 
-    <any-tag></any-tag> || <anytag></anytag>
+    <any-tag></any-tag> -> /components/any/tag.tpl
+    <anytag></anytag> -> /components/anytag.tpl
+    <noexisting name="toto"></noexisting> -> /components/noexisting/toto.tpl
+    <existing name="toto"></existing> -> /components/existing.tpl    
 
-Any attributes but no ID :-)
+Any attributes 
 
-    <tag class="cssClass" exotic="value"></tag>
+    <tag id="myID-{sid}" class="cssClass" exotic="value"></tag>
 
 Any content with or without any other exotic tags
 
@@ -38,9 +34,9 @@ Any content with or without any other exotic tags
 # Structure
 Define your template, keep the control :-)
 
-    <tag class="cssClass" exotic="value"></tag>
+    <tag class="cssClass" exotic="value">any content</tag>
         ┬
-        └─> ./path/to/your/tag.html
+        └─> ./path/to/your/tag.tpl
             ┬
             ├─> <template>...</template> (mandatory)
             ├─> <style>...</style> (optional)
@@ -63,29 +59,3 @@ Define your template, keep the control :-)
             BETINY.register({ ... });
         </script>
 
-Style and script will be converted into blob url and inject into the main page.
-
-    <style>
-        .cssClass { ... }
-    </style>
-        │
-        └─> <link href="blob:../89128ea3-6c99-436f-b51c-386a70bbc7ba" rel="stylesheet">
-    
-    <script>
-        BETINY.register({ ... });
-    </script>
-        │
-        └─> <script src="blob:../50a774fe-e8eb-4430-a5a2-030b9fa7b484" type="text/javascript"></script>
-
-# tests
-
-    /posts	100 posts
-    /comments	500 comments
-    /albums	100 albums
-    /photos	5000 photos
-    /todos	200 todos
-    /users	10 users
-
-    fetch('https://jsonplaceholder.typicode.com/todos')
-    .then(response => response.json())
-    .then(json => console.log(json))
