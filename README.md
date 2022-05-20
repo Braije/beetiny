@@ -1,33 +1,63 @@
 # Betiny - Web components
 A light web components frameworks.
-Goal is to describe components that can be re-use without dependencies.
+
+- No gaz factory, pure vanilla js
+- No dependencies.
+- Funny challenge
 
 # How
+Simply add the script to your page :-)
 
     <script src="betiny.js"></script>
 
 # Config
-Freedoom :-)
-- Define your path location of your own components.
-- {name} is the placholder replacement for each exotic tag name discover into your page.
-- Define yours own extention (.tpl)
-- folders define the preset of validate subfolder checking (ok j'dois encore trouver comment l'expliquer car madame me demande de venir me coucher)
+The &lt;betiny> tag is optional. Attributes are used to setup different value.
 
+    <betiny path="./components/{name}.tpl" folders="core,plugins"></betiny>
 
-    <betiny 
-        path="./components/{name}.tpl"
-        folders="core,plugins"
-    ></betiny>
+| Attributes   | Description                                                                                                                                                                                         | Default |
+|--------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------|
+| path    | - Define the path location of your component files. <br/> - {name} is the placholder string replacement for each exotic tag name discover into your page. <br/> - Define yours own extention (.tpl) | ./components/{name}.tpl
+| folders | Define list of folders name to let you retrieve any component file by name attribute.                                                                                                               | core, plugins
+
+## Structure and files organisation
+You're free to use any folders structure but ...
+
+- no max 2 deeps path (not really need more)
+- files name and folders name should be unique in same folder.
+- ... heuu that's all ;-)
+
+Then based on this folder structure ...
+
+    /components
+        ├── /toto
+        │     └── custom.tpl
+        └── /any
+              └── another.tpl
+    index.html <-- betiny.js
+
+... and this tag markup
+
+    // index.html
+    <betiny folders="toto, tutu" path="./components/{name}.tpl" ...>
+    
+    // This will be directly load from ./components/toto/custom.tpl
+    // "toto" was register as valid folders.    
+    <toto name="custom"></toto>
+
+    // The system will try to load ./components/any.tpl and 
+    // drop a failed network request because "any.tpl" files doesn't exist
+    <any name="another"></any>
 
 # Main idea
 Free to use any tags. They should be closed and will be auto loaded like this:
 
-    <any-tag></any-tag> -> /components/any/tag.tpl
-    <anytag></anytag> -> /components/anytag.tpl
-    <noexisting name="toto"></noexisting> -> /components/noexisting/toto.tpl
-    <existing name="toto"></existing> -> /components/existing.tpl    
+    <any-tag></any-tag> -> [PATH]/any/tag.tpl
+    <anytag></anytag> -> [PATH]/anytag.tpl
+    <noexisting name="toto"></noexisting> -> [PATH]/noexisting/toto.tpl
+    <existing name="toto"></existing> -> [PATH]/existing.tpl    
 
-Any attributes 
+Any attributes  
 
     <tag id="myID-{sid}" class="cssClass" exotic="value"></tag>
 

@@ -17,7 +17,7 @@
   let url = './components/{name}.tpl';
 
   // Tag = subfolder.
-  let paths = ["core","plugins","ext"];
+  let paths = ["core","plugins"];
 
   // List of "official" tags, use ',' at the end! :-)
   let tags = 'a,abbr,acronym,address,applet,area,article,aside,audio,b,base,basefont,bdi,bdo,bgsound,big,blink,' +
@@ -44,14 +44,6 @@
   /**
    * DOM CHANGE
    */
-
-  let DOMSubtreeModified;
-  document.addEventListener('DOMSubtreeModified', (e) => {
-    clearTimeout(DOMSubtreeModified);
-    DOMSubtreeModified = setTimeout(() => {
-      console.log("DOMSubtreeModified debounce");
-    }, 250);
-  });
 
   let timer;
   const observer = new MutationObserver((mutations, observer) => {
@@ -84,7 +76,7 @@
 
   const intitialize = elm => {
 
-    on("betinyEnd", survey);
+    on("betiny:collect:end", survey);
 
     // User define another location of components folder.
     url = elm.getAttribute('path') || url;
@@ -375,7 +367,7 @@
     // Reset.
     css = [];
 
-    fire("betinyEnd");
+    fire("betiny:collect:end");
 
   };
 
