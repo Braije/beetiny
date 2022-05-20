@@ -45,14 +45,6 @@
    * DOM CHANGE
    */
 
-  let DOMSubtreeModified;
-  document.addEventListener('DOMSubtreeModified', (e) => {
-    clearTimeout(DOMSubtreeModified);
-    DOMSubtreeModified = setTimeout(() => {
-      console.log("DOMSubtreeModified debounce");
-    }, 250);
-  });
-
   let timer;
   const observer = new MutationObserver((mutations, observer) => {
     clearTimeout(timer);
