@@ -1,6 +1,7 @@
 <template>
     <div class="main">
         <topbar title="Dashboard"></topbar>
+        <div>Crumbtrail here TODO</div>
         <div class="route"></div>
     </div>
 </template>
@@ -14,7 +15,7 @@ BETINY.register({
 
     init: () => {
 
-        // console.log("ROUTE INIT", window.local);
+        console.log("ROUTE INIT", window.local);
 
         this.container = this.elm.querySelector('.route');
         this.current = location.hash.split('/')[1] || window.local.route || this.attr.name  || "home";
@@ -24,6 +25,7 @@ BETINY.register({
             this.store.set("toto", window.local);
         });
 
+        // On any url change.
         this.on("popstate", () => {
 
             // #/toto/tutu => toto

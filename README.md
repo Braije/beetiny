@@ -1,71 +1,109 @@
 # Betiny - Web components
-A light web components frameworks.
-Goal is to describe components that can be re-use without dependencies.
+A lite web components frameworks without dependencies...to "POCPOC" quickly ;)
+
+- Free to use any tags.
+- Self structure organisation.
+- Define yours own extention (.tpl)
+- No requirements, pure Vanilla JS
 
 # How
+The script will process in queue mode any exotic tag present in your page.
 
     <script src="betiny.js"></script>
 
-# Config
-Freedoom :-)
-- Define your path location of your own components.
-- {name} is the placholder replacement for each exotic tag name discover into your page.
-- Define yours own extention (.tpl)
-- folders define the preset of validate subfolder checking (ok j'dois encore trouver comment l'expliquer car madame me demande de venir me coucher)
-
+Then ... 
 
     <betiny 
-        path="./components/{name}.tpl"
-        folders="core,plugins"
-    ></betiny>
+        path="./components/{name}.tpl" 
+        folders="core,plugins">
+    </betiny>
 
-# Main idea
+    <topbar class="bg-blue-600 text-white">
+        <h2>My video</h2>
+    </topbar>
+    
+    <tabs position="top" align="left">
+        <tab name="Tab 1"> ... </tab>
+        <tab name="Tab 2"> 
+            <media-video src="..."></media-video>
+        </tab>
+        <tab name="Tab 3"> ... </tab>
+        <plugins name="stats"></plugins>
+    </tabs>
+
+    <footer></footer>
+
+... will load and process in this order ...
+
+    A) ./components/topbar.tpl
+    B) ./components/tabs.tpl
+    C) ./components/tag.tpl
+    D) ./components/media/video.tpl
+    E) ./components/plugins/stats.tpl
+
+
+# Config
+Really basic for the moment like:
+
+- Define the path location where are store your files.
+- A preset of folders already created to facilitate the search.
+
+Then ...
+
+    <betiny 
+        path="./components/{name}.tpl" 
+        folders="core,plugins">
+    </betiny>
+
+## Tags load
 Free to use any tags. They should be closed and will be auto loaded like this:
 
-    <any-tag></any-tag> -> /components/any/tag.tpl
-    <anytag></anytag> -> /components/anytag.tpl
-    <noexisting name="toto"></noexisting> -> /components/noexisting/toto.tpl
-    <existing name="toto"></existing> -> /components/existing.tpl    
+| | TAG | SEARCH PATH |
+| --- | --- | --- | --- |
+| Basic | &lt;tag>&lt;/tag> | ./components/tag.tpl
+| Group | &lt;group-tag>&lt;/group-tag> | ./components/group/tag.tpl |
+| Name | &lt;noexisting name="toto">&lt;/noexisting> | ./components/noexisting/toto.tpl |
 
-Any attributes 
+## Attributes 
+... TODO
 
-    <tag id="myID-{sid}" class="cssClass" exotic="value"></tag>
-
-Any content with or without any other exotic tags
-
-    <tag class="cssClass">
-        ...XHTML
-        <other> ...XHTML </other>
-        ...XHTML
-    </tag>
-
-# Structure
-Define your template, keep the control :-)
+## Structure
+You tag file should contains at least one of these "sections" : template, style or script
 
     <tag class="cssClass" exotic="value">any content</tag>
-        ┬
-        └─> ./path/to/your/tag.tpl
+      ┬
+      └─> ./path/to/your/tag.tpl
             ┬
-            ├─> <template>...</template> (mandatory)
+            ├─> <template>...</template> (optional)
             ├─> <style>...</style> (optional)
             └─> <script>...</script> (optional)
 
-        <template>
-            <!-- Root wrapper is mandatory -->
-            <div class="{class}">
-              {exotic}
-              <!-- Use {slot} to display the content of "<tag>" -->
-              {slot}
-            </div>
-        </template>
+#### Template
+Define your template, keep the control :-)
+
+    <template>
+        <!-- Root wrapper is mandatory -->
+        <div class="{class}">
+            {exotic}
+            <!-- Use {slot} to display the content of "<tag>" -->
+            {slot}
+        </div>
+    </template>
+
+#### Style
+Nothing special ...
+
+    <style>
+        .cssClass { ... }
+    </style>
     
-        <style>
-            .cssClass { ... }
-        </style>
-    
-        <script>
-            BETINY.register({ ... });
-        </script>
+#### Script
+TODO...
+
+    <script>
+        BETINY.register({ ... });
+    </script>
+      
 
 # Plugins - Storage
 Storage plugins should not be used to store sensitive data :-)

@@ -11,6 +11,5 @@
             >
             <input type="range" value="10"/>
         </div>
-
     </div>
 </template>

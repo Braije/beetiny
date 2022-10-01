@@ -426,6 +426,7 @@
       let v = (w.length > 1) ? json[w[1]] : json[w[0]];
 
       // Exception to display OBJECT as string presentation.
+      // {code:object}
       if (method === 'code' && v) {
         return format[method](v, name);
       }

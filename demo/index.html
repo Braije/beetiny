@@ -6,8 +6,10 @@
     <meta name="description" content="Test">
     <title>Betiny - POC</title>
 
+    <link href="./css/mycss.css" rel="stylesheet">
+
     <!-- https://cdn.tailwindcss.com -->
-    <script src="/demo/js/tailwindcss.js"></script>
+    <!--script src="/demo/js/tailwindcss.js"></script-->
     <script src="../api/betiny.js"></script>
 
 </head>
@@ -15,9 +17,19 @@
 
     <betiny path="./components/{name}.tpl">
         <plugins name="storage" store="toto"></plugins>
+        <plugins name="request"></plugins>
     </betiny>
 
     <route name="home"></route>
+
+    <h2 class="text-2xl">List of available items</h2>
+
+    <div data-if="store.route">
+        This message should not be visible.
+    </div>
+    <div data-if="store.route !== 'home'">
+        yep...
+    </div>
 
 </body>
 </html>
