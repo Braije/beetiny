@@ -13,3 +13,14 @@ body {
 body * {
   box-sizing: border-box;
 }
+pre {
+  border: 1px solid #eee;
+  background-color: #f9f9f9;
+  padding: 20px;
+  margin: 10px 0;
+}
+fieldset {
+  border: 2px dashed #ccc;
+  padding: 10px 20px;
+  margin: 20px 0;
+}

@@ -34,7 +34,7 @@ BETINY.register({
             this.container.innerHTML = "";
 
             // home => <home>
-            this.container.appendChild(document.createElement( this.current ));
+            this.container.appendChild(document.createElement("views-" + this.current ));
 
             this.collect();
 

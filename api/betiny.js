@@ -99,14 +99,14 @@
       return f;
     }) : [];
 
-    if (attr.name === "@click") {
-      elm.addEventListener("click", () => {
-        fire(eventName, {
-          elm: elm,
-          params: args
-        })
-      })
-    }
+    let attrName = attr.name.split("@")[1];
+
+    elm.addEventListener(attrName, () => {
+      fire(eventName, {
+        elm: elm,
+        params: args
+      });
+    })
 
   }
 
@@ -124,12 +124,12 @@
       // Events.
       if (attr.name.startsWith("@")) {
         events(elm, attr);
-        console.log(attr);
+        //console.log(attr);
       }
 
       // Properties.
       if (attr.name.startsWith(":")) {
-        console.log(attr);
+        //console.log(attr);
       }
 
     });
@@ -366,6 +366,12 @@
       self.elm = instance;
       self.attr = properties;
 
+      if (cfg.methods) {
+        Object.entries(cfg.methods || {}).map(fnc => {
+          self[fnc[0]] = fnc[1];
+        })
+      }
+
       return self;
     };
 
@@ -388,7 +394,7 @@
     }
 
     // TODO: properties from?
-    dataIf(instance, properties);
+    // dataIf(instance, properties);
     // replace(instance, properties);
 
     // Remove script from the page.
@@ -412,10 +418,23 @@
    */
 
   const register = (config = {}) => {
+
     components[current] = {
       ...components[current],
       ...config
     };
+
+    // Register methods.
+    Object.entries(components[current].methods || {}).map(fnc => {
+
+      on(fnc[0], e => {
+        this.elm = e.detail.elm;
+        this.attr = e.detail.elm.attributes;
+        fnc[1](...e.detail.params);
+      });
+      
+    });
+
   };
 
   /**
@@ -447,162 +466,6 @@
     survey();
 
     fire("betinyEnd");
-
-  };
-
-  /**
-   * TEMPLATE - FORMAT
-   * Collection of methods to format placeholder based on this notation {function:placeholder}
-   */
-
-  const format = {
-    lowercase: s => {
-      return s.toLowerCase();
-    },
-    uppercase: s => {
-      return s.toUpperCase();
-    },
-    number: s => {
-      let n = Number(s);
-      return (n || n === 0) ? n : '';
-    },
-    id: () => {
-      return "_" + Math.random().toString(36).substr(2, 16);
-    },
-    boolean: s => {
-      return !!s;
-    },
-    code: s => {
-      return "<pre>" + JSON.stringify(s, "\n", 2) + "</pre>"
-    }
-  };
-
-  /**
-   * TEMPLATE - REPLACE
-   * Process only STRING || BOOLEAN || NUMBER
-   * Replace {placeholder} || {function:placeholder} by json[placeholder_name] value
-   * One deep level at time to replace, no recursive here!
-   *
-   * @param dom {object} - template dom reference
-   * @param json {object} - placeholders collection
-   */
-
-  const replace = (dom, json) => {
-
-    dom.innerHTML = dom.innerHTML.replace(/{([\w_\-\:]+)}/g, (key, name) => {
-
-      // Convert {xxx:placeholder} => ["xxx","placeholder"].
-      let w = name.split(':');
-      let method = w[0];
-      let v = (w.length > 1) ? json[w[1]] : json[w[0]];
-
-      // Exception to display OBJECT as string presentation.
-      // {code:object}
-      if (method === 'code' && v) {
-        return format[method](v, name);
-      }
-
-      if (Array.isArray(v) || typeof v === 'object') {
-        return key;
-      }
-
-      if ((v || v === false) && typeof format[method] === 'function') {
-        return format[method](v, name);
-      }
-
-      return  v || key;
-
-    });
-
-  };
-
-  /**
-   * TEMPLATE - DATA IF
-   *
-   * @param dom {object} - template dom reference
-   * @param json {object} - placeholders collection
-   */
-
-  const dataIf = (dom, json) => {
-
-    dom.querySelectorAll("[data-if]").forEach( (elm, index) => {
-
-      let v = elm.getAttribute("data-if");
-      let c = v.startsWith('!');
-
-      // Is not!
-      if (c) {
-        v = v.split('!')[1];
-      }
-
-      // The.node.value.
-      v = v.split(".").reduce((prev, curr) => {
-        return prev && prev[curr];
-      }, json);
-
-      // {!placeholder}
-      if ((!v && v !== false && !c) || (v && c)) {
-        elm.remove();
-      }
-
-      elm.removeAttribute("data-if");
-
-    });
-
-  };
-
-  /**
-   * TEMPLATE - DATA REPEAT
-   *
-   * @param dom {object} - template dom reference
-   * @param json {object} - placeholders collection
-   */
-
-  const dataRepeat = (dom, json) => {
-
-    dom.querySelectorAll("[data-for]").forEach( elm => {
-
-      let v = elm.getAttribute("data-for");
-      let d = json[v] || [];
-      let o = typeof d[0] === 'object';
-
-      elm.removeAttribute("data-for");
-
-      // Clone.
-      d.forEach(entry => {
-
-        let c = elm.cloneNode(true);
-
-        elm.before(c);
-
-        if (o) {
-
-          let re = new RegExp('(\"|{)'+v+'.', 'g');
-
-          c.innerHTML = c.innerHTML.replace(re, '$1');
-
-          dataIf(c, entry);
-          replace(c, entry);
-          dataRepeat(c, entry);
-
-        }
-
-        // [1,2,3] => {.}{.}{.}
-        else {
-
-          c.innerHTML = c.innerHTML.replace(/{([\w_\-\.\:]+)}/g, (key, name) => {
-            return (!o) ? entry : name.split(".").slice(1).reduce((prev, curr) => {
-              return prev && prev[curr];
-            }, entry);
-          });
-
-        }
-
-      });
-
-      elm.remove();
-
-    });
 
   };
 
@@ -640,7 +503,13 @@
     on: on,
     off: off,
     fire: fire,
-    once: once
+    once: once,
+    $: slct => {
+      return document.querySelector(slct);
+    },
+    $$: slct => {
+      return document.querySelectorAll(slct);
+    }
   });
 
   // Expose.

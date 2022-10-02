@@ -1,20 +1,15 @@
 <template>
-  <div class="topbar flex items-center select-none text-white relative bg-blue-900">
+  <div class="topbar">
 
     <h1><b>Be</b>tiny <span>Beta</span></h1>
 
-    <h2>{title}</h2>
+    <h2>TEST ZONE</h2>
 
     <div class="topbar-actions">
 
-      <button data-if="!login" name="login" type="button" class="login">
+      <button name="login" type="button" class="login">
         <icon name="login"></icon>
         <span>Login</span>
-      </button>
-
-      <button data-if="login" name="logout" type="button" class="login">
-        <icon name="logout"></icon>
-        <span>Logout</span>
       </button>
 
     </div>
@@ -116,14 +111,13 @@ BETINY.register({
 
     let h2 =  this.elm.querySelector('h2');
 
-    this.on('routeChange', (evt) => {
+    /*this.on('routeChange', (evt) => {
       h2.innerHTML = evt.detail;
       document.title = "Betiny - " + evt.detail;
-    });
+    });*/
 
-    h2.innerHTML = "Loading ....";
-
-    document.title = "Betiny - Loading ...";
+    // h2.innerHTML = "Loading ....";
+    // document.title = "Betiny - Loading ...";
 
   }
 

@@ -8,8 +8,6 @@
 
     <link href="./css/mycss.css" rel="stylesheet">
 
-    <!-- https://cdn.tailwindcss.com -->
-    <!--script src="/demo/js/tailwindcss.js"></script-->
     <script src="../api/betiny.js"></script>
 
 </head>
@@ -22,20 +20,14 @@
         <plugins name="request"></plugins>
     </betiny>
 
+    <!-- CUSTOM IMPLEMENTATION -->
     <topbar title="Dashboard"></topbar>
-    
-    <route name="home"></route>
 
-    <h2 class="text-2xl">
-        <icon name="home" style="color: #c00"></icon>
-        List of available items
-    </h2>
+    <div style="margin: 30px">
 
-    <div data-if="this.store.get('route') === 'home'">
-        This message should be visible in home.
-    </div>
-    <div data-if="this.store.get('route') !== 'home'">
-        yep...
+        <!-- TEST ATTRIBUTES EVENTS AND PROPERTIES -->
+        <attributes></attributes>
+
     </div>
 
 </body>

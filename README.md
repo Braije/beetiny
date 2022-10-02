@@ -118,12 +118,40 @@ Nothing special ...
 TODO...
 
     <script>
-        BETINY.register({ 
+    BETINY.register({ 
 
-            init: () => { ... MOUNT ... },
-            render: () => { ... TEMPLATE ... },
+        // Any @click @change @keypress ... events methods.
+        methods: {
 
-        });
+            toto: () => { 
+                // Source elm where @change="toto" is set. 
+                this.elm;
+                // All attributes from elm source
+                this.attr; 
+            },
+
+            increment: (num, bool, txt) => {
+                // Source elm where @click="increment(1)" is set.
+                this.elm; 
+                // All attributes from elm source
+                this.attr; 
+                // Arguments from @click="increment(1, true, 'text')
+                console.log(num, bool, txt);
+            }
+
+        },
+        init: () => { ... MOUNT ... 
+
+            // From others template, you can catch this event.
+            this.on("tutu", () => {
+                console.log("Tutu button was click ;-)");
+            })
+
+        },
+        render: () => { ... TEMPLATE ... 
+        },
+
+    });
     </script>
       
 
