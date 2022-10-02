@@ -56,19 +56,31 @@ Then ...
     </betiny>
 
 ## Tags load
-Free to use any tags. They should be closed and will be auto loaded like this:
+Free to use any tags. They should be closed and will be auto loaded/search like this:
 
-| | TAG | SEARCH PATH |
-| --- | --- | --- | --- |
-| Basic | &lt;tag>&lt;/tag> | ./components/tag.tpl
-| Group | &lt;group-tag>&lt;/group-tag> | ./components/group/tag.tpl |
-| Name | &lt;noexisting name="toto">&lt;/noexisting> | ./components/noexisting/toto.tpl |
+
+### Basic
+
+    <tag></tag> // ./components/tag.tpl
+
+### Group 
+
+    <group-tag></group-tag> // ./components/group/tag.tpl 
+
+### Family name 
+
+    <noexist name="toto"></noexist> // ./components/noexist/toto.tpl
 
 ## Attributes 
 ... TODO
 
+- @events
+- :properties
+- data-if
+- data-each
+
 ## Structure
-You tag file should contains at least one of these "sections" : template, style or script
+Your component file should contains at least one of these tags : "template", "style" or "script".
 
     <tag class="cssClass" exotic="value">any content</tag>
       ┬
@@ -78,7 +90,7 @@ You tag file should contains at least one of these "sections" : template, style 
             ├─> <style>...</style> (optional)
             └─> <script>...</script> (optional)
 
-#### Template
+### Template
 Define your template, keep the control :-)
 
     <template>
@@ -90,14 +102,19 @@ Define your template, keep the control :-)
         </div>
     </template>
 
-#### Style
+- {slot} = whole content
+- TODO:  {ref:name} ??
+
+### Style
 Nothing special ...
 
     <style>
         .cssClass { ... }
     </style>
+
+- TODO:  path and placeholder?
     
-#### Script
+### Script
 TODO...
 
     <script>
