@@ -1,7 +1,6 @@
 <template>
     <div class="main">
-        <topbar title="Dashboard"></topbar>
-        <div>Crumbtrail here TODO</div>
+        <navigation></navigation>
         <div class="route"></div>
     </div>
 </template>
@@ -51,7 +50,7 @@ BETINY.register({
 
         if (this.container && this.current) {
             this.container.innerHTML = "";
-            this.container.appendChild(document.createElement(this.current));
+            this.container.appendChild(document.createElement("views-" + this.current));
         }
 
     }

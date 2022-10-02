@@ -1,10 +1,8 @@
 /**
  * Betiny components - Braije Christophe 2021
  * Welcome on my POC of custom web component manager.
- * It's a light re-usable components based on single
+ * It's a lite re-usable components based on single
  * file that can be drive by any exotic markup.
- *
- * TODO: collect on domchange :p
  */
 
 ((B,r,a,i,j,e) => {
@@ -45,19 +43,12 @@
    * DOM CHANGE
    */
 
-  let DOMSubtreeModified;
-  document.addEventListener('DOMSubtreeModified', (e) => {
-    clearTimeout(DOMSubtreeModified);
-    DOMSubtreeModified = setTimeout(() => {
-      console.log("DOMSubtreeModified debounce");
-    }, 250);
-  });
-
   let timer;
   const observer = new MutationObserver((mutations, observer) => {
     clearTimeout(timer);
     timer = setTimeout(() => {
       console.log("MutationObserver debounce");
+      survey();
     }, 250);
   });
 
@@ -69,22 +60,88 @@
 
   const survey = () => {
     [].forEach.call(document.querySelectorAll("input, textarea, select"), elm => {
-      elm.addEventListener("change", () => {
-        console.log("change", elm.value);
-      });
+      if (!elm._survey) {
+        elm._survey = true;
+        elm.addEventListener("change", () => {
+          console.log("change", elm.value);
+        });
+      }
     });
   }
 
   /**
+   * @EVENTS
+   * Bind and forward events
+   */
+
+  const events = (elm, attr) => {
+    
+    elm.removeAttribute(attr.name);
+
+    // value('toto', 1, true);
+    let params = attr.value.split('(');
+    let eventName = params[0];
+    let args = params.length > 1 ? params[1].split(')')[0].split(',').map(e => {
+      let f = e.trim();
+      if (String(f).toLowerCase() === 'true') {
+        f = true;
+      }
+      else if (String(f).toLowerCase() === 'false') {
+        f = false;
+      }
+      else if(!isNaN(f) && !isNaN(parseFloat(f))) {
+        f = Number(f);
+      }
+      else if (f.startsWith("'")) {
+        f = f.slice(1,-1);
+      }
+
+      return f;
+    }) : [];
+
+    if (attr.name === "@click") {
+      elm.addEventListener("click", () => {
+        fire(eventName, {
+          elm: elm,
+          params: args
+        })
+      })
+    }
+
+  }
+
+  /**
+   * ATTRIBUTES EVENTS AND PROPERTIES
+   * Manage exotic attributes on elm.
+   * - @click
+   * - :properties
+   */
+
+  const attributes = elm => {
+
+    [].forEach.call(elm.attributes, attr => {
+
+      // Events.
+      if (attr.name.startsWith("@")) {
+        events(elm, attr);
+        console.log(attr);
+      }
+
+      // Properties.
+      if (attr.name.startsWith(":")) {
+        console.log(attr);
+      }
+
+    });
+
+  };
+
+  /**
    * INITIALIZE
    * Update config based on <betiny> attributes.
-   *
-   * TODO: review attributes name and local variables?
    */
 
   const intitialize = elm => {
-
-    on("betinyEnd", survey);
 
     // User define another location of components folder.
     url = elm.getAttribute('path') || url;
@@ -114,17 +171,26 @@
   const collect = () => {
     let found = false;
     let collection = document.querySelectorAll('body *');
-    for(i = 0; i < collection.length; i++) {
+
+    // For to be cancel at any time.
+    for(let i = 0; i < collection.length; i++) {
       let obj = collection[i];
+
+      // Normal tag but with exotic attributes.
+      attributes(obj);
+
+      // Exotic tag found.
       if (tags.indexOf(obj.tagName.toLowerCase()+",") < 0) {
         found = true;
         extract(obj);
         break;
       }
     }
+
     if (!found) {
       end();
     }
+
   };
 
   /**
@@ -146,14 +212,17 @@
     j = current + "-" + elm.getAttribute('name');
     e = components[current] || components[j];
 
+    // Exception <betiny>
     if (current === "betiny") {
       return intitialize(elm);
     }
 
-    // Already process.
+    // Already process <tag>
     if (components[current]) {
       return render(elm, components[current]);
     }
+
+    // Already process <tag-name>
     else if (components[j]) {
       current = j;
       return render(elm, components[j]);
@@ -179,7 +248,7 @@
       if (!response.ok) {
 
         // Maybe subPath?
-        if (!path) {
+        if (!path && (elm.getAttribute('name') || current.indexOf('-') > -1) ) {
           return extract(elm, subPath);
         }
 
@@ -374,6 +443,8 @@
 
     // Reset.
     css = [];
+
+    survey();
 
     fire("betinyEnd");
 

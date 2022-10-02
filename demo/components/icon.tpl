@@ -1,5 +1,5 @@
 <template>
-<svg fill="currentColor" width="24" height="24" viewBox="0 0 24 24">
+<svg fill="currentColor" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
     <path />
 </svg>
 </template>
@@ -12,7 +12,17 @@
 BETINY.register({
 
     render: () => {
+
+        // Icon path.
         this.elm.querySelector('path').setAttribute('d', this.icons[this.attr.name]);
+        
+        // Authorize attributes.
+        ["style","class", "fill"].map(attr => {
+            if (this.attr[attr]) {
+                this.elm.setAttribute(attr, this.attr[attr]);
+            }
+        });
+
     },
 
     icons: {

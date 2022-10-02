@@ -109,9 +109,9 @@
     BETINY.register({
 
         init: () => {
-            let current = this.attr.store || "local";
+            let current = this.attr.data || "betiny";
             window.local = this.store.get(current) || {};
-            console.log("plugins - storage", window.local);
+            //console.log("plugins - storage", window.local);
         }
 
     })

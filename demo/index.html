@@ -15,19 +15,26 @@
 </head>
 <body>
 
+    <!-- CONFIG -->
     <betiny path="./components/{name}.tpl">
-        <plugins name="storage" store="toto"></plugins>
+        <plugins name="storage" data="toto"></plugins>
+        <plugins name="dictionary"></plugins>
         <plugins name="request"></plugins>
     </betiny>
 
+    <topbar title="Dashboard"></topbar>
+    
     <route name="home"></route>
 
-    <h2 class="text-2xl">List of available items</h2>
+    <h2 class="text-2xl">
+        <icon name="home" style="color: #c00"></icon>
+        List of available items
+    </h2>
 
-    <div data-if="store.route">
-        This message should not be visible.
+    <div data-if="this.store.get('route') === 'home'">
+        This message should be visible in home.
     </div>
-    <div data-if="store.route !== 'home'">
+    <div data-if="this.store.get('route') !== 'home'">
         yep...
     </div>
 

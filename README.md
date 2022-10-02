@@ -118,7 +118,12 @@ Nothing special ...
 TODO...
 
     <script>
-        BETINY.register({ ... });
+        BETINY.register({ 
+
+            init: () => { ... MOUNT ... },
+            render: () => { ... TEMPLATE ... },
+
+        });
     </script>
       
 
@@ -129,31 +134,12 @@ Value are "encoding" (compress) to reduce the limitation size by entry (5mb).
 
 ## How to embed
 
-    // Basic. -> /components/storage.tpl
-    <storage store="xxx"></storage>
     
-    // Folder preset -> /components/plugins/storage.tpl
-    <plugins name="storage" store="xxx"></plugins>
-
-    // Folder discover -> -> /components/any/storage.tpl
-    <any name="storage" store="xxx"></any>
+    <plugins name="storage" data="xxx"></plugins>
     
 ## API (WIP)
 
-    // xxx = store attribute :-)
-
-    // TODO: store auto
-    this.store(xxx); 
-
-    // Return the whole xxx object.
     this.store(xxx).get();
-
-    // Return the nested.properties value or undifined.
     this.store(xxx).get("nested.properties");
-    
-    // Overwrite xxx object by [ANY] value.
-    this.store(xxx).set([ANY]);
-
-    // TODO? Update xxx object based on nested.properties?
     this.store(xxx).set("nested.properties", newValue); 
         
