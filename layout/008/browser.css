@@ -1,0 +1,213 @@
+/* SCROLLBAR */
+@media all {
+  ::-webkit-scrollbar {
+    width: 15px;
+    height: 15px;
+  }
+
+  ::-webkit-scrollbar-track-piece  {
+    background-color: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb:vertical {
+    height: 30px;
+    background-color: #444;
+    border-radius: 10px;
+    border: 3px solid #fff;
+  }
+}
+
+/* MAIN CONTAINER browser */
+@media all {
+
+  #browser {
+    position: absolute;
+    right: -50%;
+    top: 0;
+    bottom: 0;
+    width: 45%;
+    background-color: #f9f9f9;
+    border-left: 1px solid #ccc;
+    box-shadow: 0 2px 30px #538b85;
+    z-index: 10;
+    transition: all 0.2s;
+  }
+  .show-browser-module #browser {
+    right: 0;
+  }
+
+}
+
+/* AREA PROPERTIES */
+@media all {
+
+  .area {
+    position: absolute;
+    top: 40px;
+    right: 50px;
+    left: 70px;
+  }
+  .area h2 {
+    margin: 0 0 40px;
+    padding: 0;
+    line-height: 1;
+    color: #538b85;
+    font-size: 32px;
+    position: relative;
+  }
+  .area h2 span {
+    color: #444;
+    display: block;
+    position: relative;
+    top: -5px;
+    font-size: 40px;
+  }
+  .area label {
+    display: block;
+    color: #444;
+    font-size: 20px;
+    padding: 0 0 5px;
+    margin: 0 0 5px;
+    font-weight: normal;
+  }
+  .area input[type='text'] {
+    padding: 15px;
+    border: 1px solid #ccc;
+    background-color: #fff;
+    font-size: 16px;
+    outline: none;
+    box-shadow: 0 1px 5px #ccc;
+    color: #444;
+    width: 300px;
+  }
+  .area p {
+    margin-bottom: 30px;
+  }
+  .area #module-area {
+    display: -ms-grid;
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    width: 400px;
+    height: 200px;
+    border: 5px dashed #ccc;
+    background-color: #fff;
+    outline: none;
+    font-size: 18px;
+    padding: 40px;
+    color: #ccc;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.6;
+  }
+
+}
+
+/* MODULES AREA */
+@media all {
+  #modules {
+    position: absolute;
+    left: -100%;
+    top: 0;
+    bottom: 0;
+    width: 55%;
+    background-color: #fff;
+    border-left: 1px solid #ccc;
+    box-shadow: 0 2px 30px #ccc;
+    z-index: 10;
+    transition: all 0.2s;
+  }
+  .show-modules #modules {
+    left: 0;
+  }
+  #modules h2 {
+    margin: 0 0 40px;
+    padding: 0;
+    line-height: 1;
+    color: #444;
+    font-size: 32px;
+    position: absolute;
+    right: 80px;
+    top: 40px;
+    text-align:right;
+  }
+  #modules h2 span {
+    color: #538b85;
+    display: block;
+    position: relative;
+    top: -5px;
+    font-size: 40px;
+  }
+  #modules-search {
+    position: absolute;
+    top: 145px;
+    right: 100px;
+    width: 360px;
+    height: 50px;
+    background-color: #fff;
+    padding: 0 10px;
+    font-size: 16px;
+    outline: none;
+    border: 1px solid #fff;
+    border-bottom: 1px solid #ccc;
+  }
+  #modules-search:focus {
+    border: 1px solid #ccc;
+    box-shadow: 0 1px 5px #ccc;
+  }
+  #modules-filter {
+    position: absolute;
+    top: 145px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    background-color: #f9f9f9;
+  }
+  #modules-filter svg {
+    width: 30px;
+    height: 30px;
+    margin: 15px;
+    fill: #444;
+  }
+  #modules-list {
+    position: absolute;
+    top: 220px;
+    width: 420px;
+    bottom: 60px;
+    right: 40px;
+    overflow: auto;
+    padding-right: 20px;
+    background-color: #fff;
+  }
+}
+
+/* MODULE LIST ITEM */
+@media all {
+  .mod {
+    border: 1px solid #ccc;
+    padding: 10px;
+    margin: 0 0 20px;
+    display: flex;
+  }
+  .mod:hover {
+    box-shadow: 0 1px 5px #ccc;
+    cursor: pointer;
+  }
+  .mod-image {
+    width: 120px;
+    height: 120px;
+    background-color: #f9f9f9;
+  }
+  .mod-content {
+    padding: 0 20px;
+  }
+  .mod-content h3 {
+    font-size: 18px;
+    font-weight: normal;
+    margin: 5px 0 0;
+    padding: 0;
+  }
+  .mod-content p {
+    color: #ccc;
+  }
+}

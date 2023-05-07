@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "panels": [
+    {
+      "name": "Content",
+      "form": [
+        {
+          "type": "wysiwyg",
+          "config": {
+
+          }
+        }
+      ]
+    }
+  ]
+}

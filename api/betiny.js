@@ -75,7 +75,7 @@
    */
 
   const events = (elm, attr) => {
-    
+
     elm.removeAttribute(attr.name);
 
     // value('toto', 1, true);
@@ -174,15 +174,19 @@
 
     // For to be cancel at any time.
     for(let i = 0; i < collection.length; i++) {
-      let obj = collection[i];
 
-      // Normal tag but with exotic attributes.
-      attributes(obj);
+      // Dom reference.
+      let obj = collection[i];
 
       // Exotic tag found.
       if (tags.indexOf(obj.tagName.toLowerCase()+",") < 0) {
+
+        // Normal tag but with exotic attributes.
+        attributes(obj);
+
         found = true;
         extract(obj);
+
         break;
       }
     }
@@ -432,7 +436,7 @@
         this.attr = e.detail.elm.attributes;
         fnc[1](...e.detail.params);
       });
-      
+
     });
 
   };
@@ -453,6 +457,15 @@
           .replace(/\n/ig, '')
           .replace(/\s\s+/g, ' ')
           .replace(/ ?(}|:|;|{) /g, '$1');
+
+      /*let blob = new Blob([minifyCSS], {
+        type: "text/css"
+      });
+      let url = window.URL.createObjectURL(blob);
+      let link = document.createElement('link');
+      link.setAttribute("rel", "stylesheet");
+      link.href = url;
+      document.body.appendChild(link);*/
 
       let style = document.createElement('style');
       style.innerHTML = minifyCSS;

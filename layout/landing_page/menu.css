@@ -1,0 +1,241 @@
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body:before {
+  content: "\00a0";
+  display: block;
+  height: 50px;
+  background-color: #538b85;
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  box-shadow: 0 0 3px #444;
+}
+
+.off-screen {
+  position: absolute;
+  left: -999px;
+  top: -999px;
+}
+
+/* CHECKED MENU */
+#menu:checked ~ #landing_ratio #landing .container {
+  display: none;
+}
+#menu:checked ~ #landing_ratio #landing .menu {
+  display: inherit;
+  height: 50px;
+  min-height: 50px;
+  border: 0;
+}
+#menu:checked ~ #landing_ratio #landing .menu svg {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+.menu svg.close,
+#menu:checked ~ #landing_ratio #landing .menu svg.open {
+  display: block;
+}
+#menu:checked ~ #landing_ratio #landing .menu {
+  background-color: #444;
+}
+#menu:checked ~ #landing_ratio #landing .menu svg.close {
+  display: none;
+}
+#menu:checked ~ #landing_ratio {
+  left: 0;
+  top: 0;
+  margin: 0;
+  width: 50px;
+  height: 50px;
+  transform: translate(0,0);
+  position: fixed;
+  z-index: 10;
+  padding: 0;
+  background-color: #444;
+}
+#menu:checked ~ #landing_ratio #landing {
+  grid-template-columns:  1fr;
+  grid-gap: 0;
+}
+
+
+/* BACKGROUND OVERLAYERS OF MAIN MENU */
+#menu ~ #landing_ratio:after {
+  content: "\00a0";
+  display: block;
+  background-color: rgba(255,255,255,0.75);
+  position: fixed !important;
+  z-index: 10;
+  left: 0 !important;
+  top: 50px;
+  bottom: 0;
+  right: 0;
+  width: 100vw;
+  height: 100vh;
+}
+#menu:checked ~ #landing_ratio:after {
+  display: none;
+}
+
+
+
+#landing_ratio,
+#landing_ratio * {
+  box-sizing: border-box;
+}
+
+#landing {
+
+  position: absolute;
+  z-index: 15;
+  top: 50%;
+  left: 50%;
+  width: 80%;
+  margin: 0 auto;
+  max-width: 800px;
+  transform: translate(-50%, -50%);
+  font-family: Verdana, Arial;
+
+  user-select: none;
+  display: grid;
+  grid-template-columns:  1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
+  grid-gap: 10px;
+}
+
+.container {
+  background-color: rgba(255,255,255,0.125);
+  color: #444;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-height: 100px;
+  grid-area: span 1/span 2;
+  font-size: 14px;
+}
+label:hover {
+  cursor: pointer;
+}
+.container h2 {
+  font-weight: normal;
+  font-size: 100%;
+  color: #fff;
+}
+.menu {
+  grid-area: span 2/span 2;
+  background-color: #444;
+}
+.menu svg {
+  display: none;
+  margin: 0 auto;
+  fill: #fff;
+  width: 40px;
+  height: 40px;
+}
+.menu span {
+  display: none;
+}
+.media {
+  grid-area: span 2/span 2;
+  background-color: #81a3bd;
+  font-size: 120%;
+}
+.spaces {
+  grid-area: span 4/span 3;
+  background-color: #f8b26a;
+  font-size: 150%;
+}
+.spaces svg {
+  display: block;
+  margin: 10px auto;
+  fill: #fff;
+  width: 70px;
+  height: 70px;
+}
+.users {
+  grid-area: span 2/span 4;
+  background-color: #abbd81;
+  font-size: 150%;
+}
+.users h2 {
+  display: flex;
+  align-items: center;
+}
+.users svg {
+  display: inline-block;
+  margin: 0 20px 0 0;
+  fill: #fff;
+  width: 50px;
+  height: 50px;
+}
+.layout {
+  grid-area: span 3/span 4;
+  background-color: #f8b26a;
+  font-size: 150%;
+}
+.layout svg {
+  display: block;
+  margin: 10px auto;
+  fill: #fff;
+  width: 60px;
+  height: 60px;
+}
+.documents {
+  grid-area: span 2/span 3;
+  background-color: #e15b64;
+  font-size: 120%;
+}
+.documents svg {
+  display: block;
+  margin: 20px auto;
+  fill: #fff;
+  width: 50px;
+  height: 50px;
+}
+._8,
+._9 {
+  box-shadow: none;
+}
+.dictionary {
+  grid-area: span 1/span 5;
+  background-color: #abbd81;
+  font-size: 150%;
+}
+.dictionary h2 {
+  display: flex;
+  align-items: center;
+}
+.dictionary svg {
+  display: inline-block;
+  margin: 0 20px 0 0;
+  fill: #fff;
+  width: 50px;
+  height: 50px;
+}
+.permissions {
+  background-color: #81a3bd;
+}
+.forms {
+  background-color: #81a3bd;
+  font-size: 120%;
+}
+.taxonomy {
+  grid-area: span 1/span 5;
+  background-color: #abbd81;
+  font-size: 150%;
+}
+.components {
+  grid-area: span 1/span 3;
+  background-color: #f8b26a;
+  font-size: 120%;
+}
+.transition {
+  transition: all 2s ease-out .5s;
+  top: 0;
+}

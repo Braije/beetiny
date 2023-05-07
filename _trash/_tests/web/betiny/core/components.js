@@ -65,5 +65,4 @@ export default class Components extends HTMLElement {
         console.log("MAIN attr -> ", name, ' -> ', oldValue, newValue);
     }
 
-
 }
