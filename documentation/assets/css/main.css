@@ -1,0 +1,26 @@
+/* Main CSS for Beetiny Documentation - Tailwind CSS Only */
+.logobg {
+    background: #fff url("../images/bee4.png");
+    background-repeat: no-repeat;
+    background-position: 5px center;
+    background-size: auto 50px;
+    padding: 0 10px 4px 64px;
+    border-bottom: 1px solid #444;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.ui-top-nav {
+}
+
+.ui-hero-banner {
+    background: #f9f9f9 url("../images/bee3.png");
+    background-repeat: no-repeat;
+    background-position: center 30px;
+    background-size: auto 80px;
+    padding-top: 120px;
+    border-bottom: 1px solid #ddd;
+}
